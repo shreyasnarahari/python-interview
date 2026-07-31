@@ -12,7 +12,7 @@ Python/
 ├── syllabus.txt                   ← Complete 20-topic Python reference map (Basics to CPython)
 ├── high-performance-python.md     ← Specialized guide (GIL bypass, PyMalloc, Async vs Multiprocessing, Cython)
 ├── real-interview-q/              ← Curated questions actually asked at top tech companies
-│   └── interview-questions.md
+│   └── README.md
 ├── practice-python/               ← Scratch pad & sandbox environment configured with pytest
 │   ├── pytest.ini
 │   ├── requirements.txt
@@ -58,7 +58,7 @@ pytest core-topics/04-oop-classes-dunder-methods/practice
 ```
 
 ### 3. 🏢 Real-World Company Focus (`real-interview-q/`)
-Check `real-interview-q/interview-questions.md` for company-tagged questions (**Google**, **Meta**, **Amazon**, **Microsoft**, **Netflix**, **Databricks**, **OpenAI**, **Uber**).
+Check `real-interview-q/README.md` for company-tagged questions (**Google**, **Meta**, **Amazon**, **Microsoft**, **Netflix**, **Databricks**, **OpenAI**, **Uber**).
 
 ### 4. ⚡ Low-Latency & High Performance (`high-performance-python.md`)
 For senior roles, systems engineering, or quant developer interviews, study `high-performance-python.md` for CPython allocation strategies, GIL contention, zero-copy `memoryview`, and C-extensions.
