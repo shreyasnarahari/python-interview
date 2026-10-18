@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "python-mastery-curriculum"
+version = "0.1.0"
+description = "Executable, project-based curriculum for modern Python mastery"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+  "build>=1.2",
+  "hypothesis>=6.100",
+  "mypy>=1.10",
+  "pytest>=8.0",
+  "pytest-asyncio>=0.23",
+  "ruff>=0.6",
+  "setuptools>=68",
+  "wheel>=0.43",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["curriculum", "projects", "tests"]
+pythonpath = [
+  "projects/01-streaming-cli/solution/src",
+  "projects/02-resilient-async-pipeline/solution/src",
+  "projects/03-performance-investigation/solution/src",
+  "projects/04-capstone-plugin-package/solution/src",
+]
+addopts = '-m "not exercise" --import-mode=importlib'
+markers = ["exercise: learner task with an intentionally incomplete starter"]
+asyncio_mode = "auto"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["performance_lab", "resilient_pipeline", "streamforge", "streamlog"]

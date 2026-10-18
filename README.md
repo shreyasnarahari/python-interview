@@ -1,72 +1,46 @@
-# Python Interview Prep 🐍
+# Modern Python Mastery
 
-A structured, 80/20 study system for Python software engineering, backend, data platform, and quantitative developer interviews.
+An executable, project-based curriculum for developers who want to move beyond interview recall toward expert Python design, debugging, concurrency, performance analysis, and packaging.
 
----
+The repository separates **language semantics**, **versioned CPython internals**, and **third-party tooling**. Python 3.12+ is the baseline; see `docs/python-version-policy.md`.
 
-## 🎯 What's Here
+## Start here
 
-```
-Python/
-├── README.md                      ← Master guide, 80/20 roadmap & learning path
-├── syllabus.txt                   ← Complete 20-topic Python reference map (Basics to CPython)
-├── high-performance-python.md     ← Specialized guide (GIL bypass, PyMalloc, Async vs Multiprocessing, Cython)
-├── real-interview-q/              ← Curated questions actually asked at top tech companies
-│   └── README.md
-├── practice-python/               ← Scratch pad & sandbox environment configured with pytest
-│   ├── pytest.ini
-│   ├── requirements.txt
-│   └── main.py
-└── core-topics/                   ← Deep-dive study modules (Beginner to Advanced)
-    ├── 01-python-fundamentals-data-types/
-    ├── 02-lists-tuples-sets-dicts/
-    ├── 03-functions-args-closures/
-    ├── 04-oop-classes-dunder-methods/
-    ├── 05-decorators-metaprogramming/
-    ├── 06-iterators-generators-yield/
-    ├── 07-memory-management-gc/
-    ├── 08-gil-concurrency-multithreading/
-    ├── 09-asyncio-asynchronous-programming/
-    ├── 10-error-handling-context-managers/
-    ├── 11-type-hinting-static-analysis/
-    ├── 12-cpython-internals-bytecode/
-    ├── 13-standard-library-power-tools/
-    ├── 14-performance-optimization-profiling/
-    └── 15-testing-logging-packaging/
-```
+1. Read `docs/learning-path.md` for prerequisites and the six-stage sequence.
+2. Use `docs/competency-map.md` to choose an entry point.
+3. Complete module labs and mastery gates, then demonstrate integration through the four projects in `projects/`.
+4. Use `interview/` as optional assessment after the related module, not as the core curriculum.
 
----
+## Development environment
 
-## 🚀 How to Use This Repository
+Install `uv`, then create the locked Python 3.12 environment:
 
-### 1. 📖 The 80/20 Study Plan
-Don't try to memorize everything at once. Focus on high-impact areas first:
-- **Phase 1 (Week 1 — Core Language Fundamentals)**: Topics 01 – 05 (Data Types, Dict/List Internals, Closures, OOP & Dunder methods, Decorators).
-- **Phase 2 (Week 2 — Systems & Concurrency)**: Topics 06 – 10 (Generators, Memory & GC, GIL & Multithreading, Asyncio, Context Managers).
-- **Phase 3 (Week 3 — CPython Internals & Power Tools)**: Topics 11 – 15 (Type Hinting, Bytecode, Standard Library, Profiling, Pytest).
-
-### 2. 💻 Hands-On Interactive Practice
-Every module inside `core-topics/` contains a `practice/` directory with starter code and matching `pytest` unit tests (`test_p*.py`).
-
-Run tests across all topics using `pytest`:
 ```bash
-pytest
+uv sync --extra dev --python 3.12
 ```
-Or run tests for a specific topic:
+
+Run all reference-solution tests and quality gates:
+
 ```bash
-pytest core-topics/04-oop-classes-dunder-methods/practice
+uv run python tools/validate.py
 ```
 
-### 3. 🏢 Real-World Company Focus (`real-interview-q/`)
-Check `real-interview-q/README.md` for company-tagged questions (**Google**, **Meta**, **Amazon**, **Microsoft**, **Netflix**, **Databricks**, **OpenAI**, **Uber**).
+Run one learner lab, whose starter is intentionally incomplete:
 
-### 4. ⚡ Low-Latency & High Performance (`high-performance-python.md`)
-For senior roles, systems engineering, or quant developer interviews, study `high-performance-python.md` for CPython allocation strategies, GIL contention, zero-copy `memoryview`, and C-extensions.
+```bash
+uv run pytest -m exercise curriculum/01-language-semantics/01-names-objects-mutability/lab
+```
 
----
+The default pytest invocation excludes tests marked `exercise`; it validates reference solutions rather than pretending unfinished starter code should pass.
 
-## 🎓 Difficulty Progression
+## Repository layout
 
-- 🟢 **Beginner**: Data types, pass-by-object-reference, list comprehensions, basic functions, simple classes.
-- 🟡 **Intermediate**: Closures, decorators, generator expressions, dunder methods, exception hierarchies, `contextlib`, `itertools`/`functools`.
-- 🔴 **Advanced**: CPython memory management (PyMalloc, arenas, generational GC), GIL mechanics, MRO (C3 linearization), Metaclasses, Asyncio event loop, disassembling bytecode (`dis`), static type system & generics.
+- `curriculum/`: six stages from language semantics to expert synthesis.
+- `projects/`: streaming CLI, resilient async pipeline, performance investigation, and plugin-package capstone.
+- `docs/`: learning path, competencies, assessment rubrics, version policy, and authoring standards.
+- `interview/`: retrieval, debugging, design review, and explicitly company-inspired scenarios.
+- `tools/`: executable-example, curriculum, typing, packaging, benchmark, and full-validation checks.
+
+## Completion standard
+
+Reading is not mastery. `docs/assessment-rubrics.md` requires correctness, explanation, transfer, and engineering quality. The final capstone must also build and install in an isolated environment.
