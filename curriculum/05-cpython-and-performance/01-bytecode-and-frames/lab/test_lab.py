@@ -14,4 +14,4 @@ def test_instruction_names() -> None:
 
     names = starter.instruction_names(identity)
     assert names[-1] == "RETURN_VALUE"
-    assert "LOAD_FAST" in names
+    assert any(name.startswith("LOAD_FAST") for name in names)

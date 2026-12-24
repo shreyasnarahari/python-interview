@@ -1,6 +1,6 @@
 # Python and CPython version policy
 
-The curriculum targets **Python 3.12+** and tests its reference solutions on CPython 3.12, 3.13, and 3.14.
+The curriculum targets **Python 3.12+** and tests its reference solutions on CPython 3.12, 3.13, 3.14, and 3.15. The default development interpreter is CPython 3.15.
 
 Every technical claim belongs to one of four categories:
 

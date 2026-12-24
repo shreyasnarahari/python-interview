@@ -2,7 +2,7 @@
 
 An executable, project-based curriculum for developers who want to move beyond interview recall toward expert Python design, debugging, concurrency, performance analysis, and packaging.
 
-The repository separates **language semantics**, **versioned CPython internals**, and **third-party tooling**. Python 3.12+ is the baseline; see `docs/python-version-policy.md`.
+The repository separates **language semantics**, **versioned CPython internals**, and **third-party tooling**. Python 3.12+ is the baseline; the default development interpreter is CPython 3.15. See `docs/python-version-policy.md`.
 
 ## Start here
 
@@ -13,10 +13,10 @@ The repository separates **language semantics**, **versioned CPython internals**
 
 ## Development environment
 
-Install `uv`, then create the locked Python 3.12 environment:
+Install `uv`, then create the locked Python 3.15 environment:
 
 ```bash
-uv sync --extra dev --python 3.12
+uv sync --extra dev --python 3.15
 ```
 
 Run all reference-solution tests and quality gates:

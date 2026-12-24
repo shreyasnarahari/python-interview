@@ -39,13 +39,13 @@ The asynchronous adapter uses the same synchronous, non-blocking plugins over an
 From the repository root:
 
 ```bash
-uv run --python 3.12 --no-sync python -m pytest -q projects/04-capstone-plugin-package
-uv run --python 3.12 --no-sync ruff check projects/04-capstone-plugin-package
-MYPYPATH=projects/04-capstone-plugin-package/solution/src uv run --python 3.12 --no-sync mypy --config-file pyproject.toml --strict projects/04-capstone-plugin-package/solution/src
-uv run --python 3.12 --no-sync python -m build --no-isolation projects/04-capstone-plugin-package/solution
+uv run --python 3.15 --no-sync python -m pytest -q projects/04-capstone-plugin-package
+uv run --python 3.15 --no-sync ruff check projects/04-capstone-plugin-package
+MYPYPATH=projects/04-capstone-plugin-package/solution/src uv run --python 3.15 --no-sync mypy --config-file pyproject.toml --strict projects/04-capstone-plugin-package/solution/src
+uv run --python 3.15 --no-sync python -m build --no-isolation projects/04-capstone-plugin-package/solution
 ```
 
-Run the intentionally incomplete learner exercises with `uv run --python 3.12 --no-sync python -m pytest -m exercise projects/04-capstone-plugin-package/starter`. They should pass only after the starter is completed. See `solution/README.md` for detailed failure and ownership semantics.
+Run the intentionally incomplete learner exercises with `uv run --python 3.15 --no-sync python -m pytest -m exercise projects/04-capstone-plugin-package/starter`. They should pass only after the starter is completed. See `solution/README.md` for detailed failure and ownership semantics.
 
 ## Evidence expected from learners
 

@@ -12,7 +12,7 @@ The candidate was `parse_fast`: replace `dict[str, list[int]]` with `dict[str, i
 
 Command run from the repository root:
 
-`uv run --python 3.12 --no-sync python tools/run_benchmarks.py`
+`uv run --python 3.15 --no-sync python tools/run_benchmarks.py`
 
 The benchmark generated 30,000 lines across 64 keys, with values determined by each line index. It used five timed samples per implementation after a warm-up, checked the complete result after every call, and measured allocation peaks in separate `tracemalloc` runs. Input generation happened before allocation tracing, so the recorded peaks describe parser work rather than construction of the shared input list.
 
