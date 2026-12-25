@@ -1,0 +1,68 @@
+[[claim]]
+id = "asyncio.tasks.weakly-referenced"
+statement = "The event loop keeps only weak references to tasks, so a task that nothing else refers to can be garbage collected while it waits."
+category = "stdlib"
+source = "https://docs.python.org/3/library/asyncio-task.html#asyncio.create_task"
+imports = ["asyncio", "gc", "weakref"]
+setup = """
+async def wait_forever():
+    await asyncio.get_running_loop().create_future()
+
+async def is_collected():
+    task = weakref.ref(asyncio.create_task(wait_forever()))
+    await asyncio.sleep(0)
+    gc.collect()
+    return task() is None
+"""
+probe = "asyncio.run(is_collected())"
+
+[claim.expect]
+"3.12, 3.13, 3.14, 3.15, 3.14t, 3.15t" = true
+
+[[claim]]
+id = "asyncio.tools.inspect-process"
+statement = "python -m asyncio ps and pstree exist from 3.14."
+category = "stdlib"
+source = "https://docs.python.org/3/whatsnew/3.14.html"
+imports = ["importlib.util"]
+probe = "importlib.util.find_spec('asyncio.tools') is not None"
+
+[claim.expect]
+"3.12, 3.13" = false
+"3.14, 3.15, 3.14t, 3.15t" = true
+
+[[claim]]
+id = "asyncio.taskgroup.closes-late-coroutine"
+statement = "From 3.13, TaskGroup.create_task() closes the coroutine if the group has already ended."
+category = "stdlib"
+source = "https://docs.python.org/3/library/asyncio-task.html#asyncio.TaskGroup.create_task"
+imports = ["asyncio", "inspect"]
+setup = """
+async def state_of_late_coroutine():
+    async with asyncio.TaskGroup() as group:
+        pass
+    coroutine = asyncio.sleep(0)
+    try:
+        group.create_task(coroutine)
+    except RuntimeError:
+        return inspect.getcoroutinestate(coroutine)
+    finally:
+        coroutine.close()
+"""
+probe = "asyncio.run(state_of_late_coroutine())"
+
+[claim.expect]
+"3.12" = "CORO_CREATED"
+"3.13, 3.14, 3.15, 3.14t, 3.15t" = "CORO_CLOSED"
+
+[[claim]]
+id = "asyncio.taskgroup.cancel-method"
+statement = "TaskGroup.cancel() exists from 3.15."
+category = "stdlib"
+source = "https://docs.python.org/3/library/asyncio-task.html#asyncio.TaskGroup"
+imports = ["asyncio"]
+probe = "hasattr(asyncio.TaskGroup, 'cancel')"
+
+[claim.expect]
+"3.12, 3.13, 3.14, 3.14t" = false
+"3.15, 3.15t" = true

@@ -1,0 +1,1 @@
+# rejected by: test_only_one_function_differs

@@ -1,0 +1,92 @@
+[[question]]
+id = "a-fast-generator"
+code = """
+work = []
+
+def squares(numbers):
+    for number in numbers:
+        work.append(number)
+        yield number * number
+
+result = squares(range(1000))
+done_while_calling = len(work)
+total = sum(result)
+print(done_while_calling, len(work))
+"""
+answer = "0 1000"
+explain = "Calling a generator function does none of its work. A benchmark that times only the call would find a wonderful time for a function that has not begun."
+
+[[question]]
+id = "the-largest-possible-gain"
+code = """
+total, inside = 200, 30  # seconds: the program, and one function in it
+best_case = total - inside
+print(f"{1 - best_case / total:.0%}")
+"""
+answer = "15%"
+explain = "Even if the function took no time at all, the other 170 seconds would stay. A profile gives you this limit before you write any code."
+
+[[question]]
+id = "the-second-variant-finds-order"
+code = """
+def in_place(numbers):
+    comparisons = 0
+    for end in range(len(numbers) - 1, 0, -1):
+        swapped = False
+        for index in range(end):
+            comparisons += 1
+            if numbers[index] > numbers[index + 1]:
+                numbers[index], numbers[index + 1] = numbers[index + 1], numbers[index]
+                swapped = True
+        if not swapped:
+            break
+    return comparisons
+
+data = [5, 4, 3, 2, 1]
+print(in_place(data), in_place(data))
+"""
+answer = "10 4"
+explain = "The first call leaves sorted data behind, so the second one sees after one pass that there is nothing to do. Every timed call needs its own data."
+
+[[question]]
+id = "calls-and-samples"
+code = """
+import cProfile
+import pstats
+
+def helper():
+    pass
+
+def work():
+    for _ in range(100):
+        helper()
+
+profiler = cProfile.Profile()
+profiler.runcall(work)
+print(pstats.Stats(profiler).get_stats_profile().func_profiles["helper"].ncalls)
+"""
+answer = "100"
+explain = "cProfile notes every call, so its counts are exact. That is also why it makes programs with many small functions look slower than they are. A sampling profiler could not have told you this number."
+
+[[question]]
+id = "median-and-mean"
+code = """
+import statistics
+
+samples = [10, 10, 11, 10, 59]
+print(statistics.median(samples), statistics.mean(samples))
+"""
+answer = "10 20"
+explain = "One disturbed sample doubles the mean and leaves the median alone. But do not throw the sample away: publish all of them, so that others can see it."
+
+[[question]]
+id = "the-same-pattern-again"
+code = """
+import re
+
+one = re.compile("a+b")
+two = re.compile("a+" + "b")
+print(one is two)
+"""
+answer = "True"
+explain = "re keeps compiled patterns in a cache and finds them by their text and flags. So re.sub with a text does not compile it in every call."

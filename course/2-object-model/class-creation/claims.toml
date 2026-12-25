@@ -1,0 +1,61 @@
+[[claim]]
+id = "python.annotations.in-class-dictionary"
+statement = "Up to 3.13, vars(cls) contains __annotations__ for a class with annotations. From 3.14 it does not."
+category = "language"
+source = "https://docs.python.org/3/howto/annotations.html"
+setup = """
+class Point:
+    x: int
+"""
+probe = "'__annotations__' in vars(Point)"
+
+[claim.expect]
+"3.12, 3.13" = true
+"3.14, 3.15, 3.14t, 3.15t" = false
+
+[[claim]]
+id = "python.annotations.unknown-name"
+statement = "Up to 3.13, an unquoted annotation with an unknown name makes the class statement fail. From 3.14 it does not."
+category = "language"
+source = "https://peps.python.org/pep-0649/"
+setup = """
+def class_statement():
+    try:
+        class Node:
+            next: NotDefinedAnywhere
+    except NameError:
+        return "NameError"
+    return "ok"
+"""
+probe = "class_statement()"
+
+[claim.expect]
+"3.12, 3.13" = "NameError"
+"3.14, 3.15, 3.14t, 3.15t" = "ok"
+
+[[claim]]
+id = "annotationlib.exists"
+statement = "The module annotationlib exists from 3.14."
+category = "stdlib"
+source = "https://docs.python.org/3/library/annotationlib.html"
+imports = ["importlib.util"]
+probe = "importlib.util.find_spec('annotationlib') is not None"
+
+[claim.expect]
+"3.12, 3.13" = false
+"3.14, 3.15, 3.14t, 3.15t" = true
+
+[[claim]]
+id = "python.annotations.future-import"
+statement = "With 'from __future__ import annotations', vars(cls) contains __annotations__ with texts on every version."
+category = "language"
+source = "https://docs.python.org/3/howto/annotations.html"
+setup = """
+source = "from __future__ import annotations\\nclass Point:\\n    x: int"
+names = {}
+exec(compile(source, "example", "exec", dont_inherit=True), names)
+"""
+probe = "vars(names['Point'])['__annotations__']"
+
+[claim.expect]
+"3.12, 3.13, 3.14, 3.15, 3.14t, 3.15t" = { x = "int" }

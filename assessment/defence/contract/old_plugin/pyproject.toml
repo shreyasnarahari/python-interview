@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "streamforge-calm"
+version = "1.0.0"
+requires-python = ">=3.12"
+dependencies = ["streamforge>=2,<3"]
+
+[project.entry-points."streamforge.plugins"]
+calm = "streamforge_calm:plugin"
+
+[tool.setuptools]
+py-modules = ["streamforge_calm"]

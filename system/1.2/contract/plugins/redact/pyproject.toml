@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "streamforge-redact"
+version = "0.3.0"
+requires-python = ">=3.12"
+dependencies = ["streamforge>=1.2,<2"]
+
+[project.entry-points."streamforge.plugins"]
+redact = "streamforge_redact:plugin"
+
+[tool.setuptools]
+py-modules = ["streamforge_redact"]

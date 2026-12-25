@@ -1,0 +1,32 @@
+[[claim]]
+id = "python.locals.new-snapshot"
+statement = "From 3.13, each call of locals() in a function returns a new dict. Before that, all calls returned the same one. Changing it never changes the variables."
+category = "language"
+source = "https://peps.python.org/pep-0667/"
+setup = """
+def look():
+    x = 1
+    first = locals()
+    first["x"] = 2
+    second = locals()
+    return [x, second is first]
+"""
+probe = "look()"
+
+[claim.expect]
+"3.12" = [1, true]
+"3.13, 3.14, 3.15, 3.14t, 3.15t" = [1, false]
+
+[[claim]]
+id = "cpython.int.shared-objects"
+statement = "CPython shares objects for small integers. 5 is shared on all versions, 500 only from 3.15."
+category = "cpython"
+source = "https://docs.python.org/3/c-api/long.html#c.PyLong_FromLong"
+tag = "v3.15.3"
+path = "Include/internal/pycore_runtime_structs.h"
+symbol = "_PY_NSMALLPOSINTS"
+probe = "[int(text) is int(text) for text in ('5', '500', '50000')]"
+
+[claim.expect]
+"3.12, 3.13, 3.14, 3.14t" = [true, false, false]
+"3.15, 3.15t" = [true, true, false]

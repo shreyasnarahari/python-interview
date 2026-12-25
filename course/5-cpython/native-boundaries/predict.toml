@@ -1,0 +1,72 @@
+[[question]]
+id = "a-string-that-ends-early"
+code = """
+import ctypes
+
+strlen = ctypes.CDLL(None).strlen
+strlen.argtypes = [ctypes.c_char_p]
+strlen.restype = ctypes.c_size_t
+data = b"one\\0two"
+print(len(data), strlen(data))
+"""
+answer = "7 3"
+explain = "A C string ends at the first zero byte. Python knows the length and treats zero as an ordinary byte. For binary data, pass the length along."
+
+[[question]]
+id = "thirty-two-of-sixty-four-bits"
+code = """
+import ctypes
+
+print(ctypes.c_int(2**32 + 5).value, ctypes.c_long(2**32 + 5).value)
+"""
+answer = "5 4294967301"
+explain = "ctypes does not check whether a number fits. It keeps the lowest bits. On 64-bit Linux, an int has 32 bits and a long has 64."
+
+[[question]]
+id = "one-call-or-many"
+code = """
+per_call, per_byte = 1000, 1  # nanoseconds
+python_per_byte = 4
+
+def native(size, calls):
+    return calls * per_call + size * per_byte
+
+size = 100_000
+print(native(size, calls=1) < size * python_per_byte, native(size, calls=1000) < size * python_per_byte)
+"""
+answer = "True False"
+explain = "The same data and the same native code. In one call it needs 101 microseconds instead of 400. In a thousand pieces, the price for the calls alone is a millisecond."
+
+[[question]]
+id = "a-view-into-the-same-memory"
+code = """
+import ctypes
+
+data = bytearray(b"abcd")
+view = (ctypes.c_char * 4).from_buffer(data)
+view[0] = b"X"
+try:
+    data.append(1)
+    changed = "grew"
+except BufferError:
+    changed = "BufferError"
+print(data[0] == ord("X"), changed)
+"""
+answer = "True BufferError"
+explain = "from_buffer borrows the memory of the bytearray instead of copying it. So writing changes the original, and while the view exists, the bytearray cannot change its size."
+
+[[question]]
+id = "who-gives-it-back"
+code = """
+import ctypes
+import sys
+
+item = object()
+before = sys.getrefcount(item)
+new_ref = ctypes.pythonapi.Py_NewRef
+new_ref.argtypes, new_ref.restype = [ctypes.py_object], ctypes.c_void_p
+new_ref(item)
+print(sys.getrefcount(item) - before)
+"""
+answer = "1"
+explain = "C code has taken a reference, and nobody has given it back. This object will never be freed. Nothing crashes, and no error is raised: that is what a reference leak looks like."

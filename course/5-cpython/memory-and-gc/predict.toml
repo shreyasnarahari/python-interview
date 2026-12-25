@@ -1,0 +1,100 @@
+[[question]]
+id = "a-list-in-itself"
+code = """
+import gc
+import weakref
+
+class Box:
+    pass
+
+gc.disable()
+plain, loop = Box(), Box()
+loop.me = loop
+seen = [weakref.ref(plain), weakref.ref(loop)]
+del plain, loop
+print([item() is None for item in seen])
+"""
+answer = "[True, False]"
+explain = "The first box had one reference, and went with it. The second one still has a reference, its own. Only the collector can find out that nobody else is interested."
+
+[[question]]
+id = "a-method-remembers"
+code = """
+import gc
+import weakref
+
+class Button:
+    def __init__(self):
+        self.action = self.click
+
+    def click(self):
+        return "clicked"
+
+gc.disable()
+button = Button()
+seen = weakref.ref(button)
+del button
+print(seen() is None)
+"""
+answer = "False"
+explain = "self.click is a bound method, which refers to the button. The button stores it in its own dictionary. That is a cycle, although it does not look like one."
+
+[[question]]
+id = "a-view-of-a-view"
+code = """
+data = bytearray(b"abcdef")
+view = memoryview(data)
+part = view[2:4]
+view.release()
+data[2] = ord("X")
+print(bytes(part))
+"""
+answer = "b'Xd'"
+explain = "The slice is a view of its own and works without the first one. It shows the bytes of data as they are now, not as they were when it was made."
+
+[[question]]
+id = "same-size-or-not"
+code = """
+data = bytearray(b"abcdef")
+view = memoryview(data)
+result = []
+for change in (lambda: data.__setitem__(slice(0, 2), b"XY"), lambda: data.append(1)):
+    try:
+        change()
+        result.append("ok")
+    except BufferError:
+        result.append("BufferError")
+print(*result)
+"""
+answer = "ok BufferError"
+explain = "While a view exists, the bytes may change, but not their number: to grow, the bytearray might have to move them to another place."
+
+[[question]]
+id = "collecting-what-is-held"
+code = """
+import gc
+
+class Page:
+    pass
+
+cache = [Page() for _ in range(3)]
+gc.collect()
+print(sum(isinstance(item, Page) for item in gc.get_objects()))
+"""
+answer = "3"
+explain = "The collector frees only what nobody can reach. The list refers to all three pages, so they are not garbage, however useless they may be."
+
+[[question]]
+id = "counting-references"
+code = """
+import sys
+
+def count():
+    item = object()
+    other = item
+    return sys.getrefcount(item)
+
+print(count())
+"""
+answer = { "3.12, 3.13" = "3", "3.14, 3.15, 3.14t, 3.15t" = "2" }
+explain = "There are two variables. Until 3.13, the reference that is passed to getrefcount counts, too. From 3.14 on, the interpreter only borrows it. A program must not depend on this number."

@@ -1,0 +1,1 @@
+# rejected by: test_each_format_loads_only_itself

@@ -1,0 +1,49 @@
+[[claim]]
+id = "asyncio.queue.shutdown"
+statement = "asyncio.Queue.shutdown() exists from 3.13. Consumers take the remaining items and then get QueueShutDown."
+category = "stdlib"
+source = "https://docs.python.org/3/library/asyncio-queue.html#asyncio.Queue.shutdown"
+imports = ["asyncio"]
+setup = """
+async def after_shutdown():
+    queue = asyncio.Queue()
+    queue.put_nowait("left over")
+    if not hasattr(queue, "shutdown"):
+        return "absent"
+    queue.shutdown()
+    first = await queue.get()
+    try:
+        await queue.get()
+    except asyncio.QueueShutDown as error:
+        return [first, type(error).__name__]
+"""
+probe = "asyncio.run(after_shutdown())"
+
+[claim.expect]
+"3.12" = "absent"
+"3.13, 3.14, 3.15, 3.14t, 3.15t" = ["left over", "QueueShutDown"]
+
+[[claim]]
+id = "threads.context.inherited-by-new-thread"
+statement = "On free-threaded builds from 3.14, a new thread starts with a copy of its creator's context. On normal builds it starts with an empty one."
+category = "cpython"
+source = "https://docs.python.org/3/using/cmdline.html#envvar-PYTHON_THREAD_INHERIT_CONTEXT"
+tag = "v3.15.3"
+path = "Python/initconfig.c"
+symbol = "thread_inherit_context"
+imports = ["contextvars", "threading"]
+setup = """
+def value_in_new_thread():
+    variable = contextvars.ContextVar("variable", default="default")
+    variable.set("from the creator")
+    seen = []
+    thread = threading.Thread(target=lambda: seen.append(variable.get()))
+    thread.start()
+    thread.join()
+    return seen[0]
+"""
+probe = "value_in_new_thread()"
+
+[claim.expect]
+"3.12, 3.13, 3.14, 3.15" = "default"
+"3.14t, 3.15t" = "from the creator"

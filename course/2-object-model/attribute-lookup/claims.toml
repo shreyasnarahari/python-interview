@@ -1,0 +1,15 @@
+[[claim]]
+id = "python.classes.static-attributes"
+statement = "From 3.13, a class has __static_attributes__ with the names that its methods assign through self."
+category = "language"
+source = "https://docs.python.org/3/reference/datamodel.html#type.__static_attributes__"
+setup = """
+class Point:
+    def __init__(self):
+        self.x = 1
+"""
+probe = "list(vars(Point).get('__static_attributes__', ['absent']))"
+
+[claim.expect]
+"3.12" = ["absent"]
+"3.13, 3.14, 3.15, 3.14t, 3.15t" = ["x"]

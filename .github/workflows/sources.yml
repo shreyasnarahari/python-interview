@@ -1,0 +1,16 @@
+name: cpython-sources
+
+# Needs the network, and does not depend on a change in this repository. So it does not run for
+# pull requests.
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+jobs:
+  sources:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv run --no-project --python 3.15 python tools/check_sources.py

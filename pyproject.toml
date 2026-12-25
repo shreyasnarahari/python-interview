@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "python-mastery-curriculum"
 version = "0.1.0"
-description = "Executable, project-based curriculum for modern Python mastery"
+description = "Executable curriculum for modern Python mastery"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = []
@@ -15,10 +15,13 @@ dev = [
   "build>=1.2",
   "hypothesis>=6.100",
   "mypy>=1.10",
+  "packaging>=24",
   "pytest>=8.0",
   "pytest-asyncio>=0.23",
+  "pytest-timeout>=2.3",
   "ruff>=0.6",
   "setuptools>=68",
+  "typing-extensions>=4.10",
   "wheel>=0.43",
 ]
 
@@ -26,16 +29,14 @@ dev = [
 package = false
 
 [tool.pytest.ini_options]
-testpaths = ["curriculum", "projects", "tests"]
-pythonpath = [
-  "projects/01-streaming-cli/solution/src",
-  "projects/02-resilient-async-pipeline/solution/src",
-  "projects/03-performance-investigation/solution/src",
-  "projects/04-capstone-plugin-package/solution/src",
-]
-addopts = '-m "not exercise" --import-mode=importlib'
-markers = ["exercise: learner task with an intentionally incomplete starter"]
+testpaths = ["course", "assessment", "interview", "system", "tests"]
+# The default list contains "build", which is where every unit keeps its first exercise.
+norecursedirs = [".*", "*.egg-info", "mutants", "starter", "work", "client_tests"]
+pythonpath = [".", "tools"]
+addopts = "--import-mode=importlib"
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+timeout = 20
 
 [tool.mypy]
 python_version = "3.12"
@@ -45,10 +46,20 @@ warn_unreachable = true
 [tool.ruff]
 target-version = "py312"
 line-length = 100
-extend-exclude = [".venv"]
+# The default list contains "build", which is where every unit keeps its first exercise.
+exclude = [".git", ".venv", ".mypy_cache", ".pytest_cache", ".ruff_cache", "work"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "ASYNC"]
 
+# Wrong on purpose. An ignore comment in the file would point to the defect.
+[tool.ruff.lint.per-file-ignores]
+"course/*/*/diagnose/starter.py" = ["B", "E722"]
+"assessment/**/starter.py" = ["B", "E722"]
+"course/**/mutants/**" = ["B"]
+"assessment/**/mutants/**" = ["B"]
+"system/**/mutants/**" = ["B"]
+"interview/**/mutants/**" = ["B"]
+
 [tool.ruff.lint.isort]
-known-first-party = ["performance_lab", "resilient_pipeline", "streamforge", "streamlog"]
+known-first-party = ["check_claims", "check_labs", "check_predictions", "check_report", "check_sources", "check_system", "course_layout", "learn", "predictions", "streamforge"]

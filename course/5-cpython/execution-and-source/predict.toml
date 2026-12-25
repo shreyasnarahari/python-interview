@@ -1,0 +1,113 @@
+[[question]]
+id = "a-wrong-name-in-a-branch"
+code = """
+def pay(amount):
+    if amount > 100:
+        return dicsount(amount)
+    return amount
+
+try:
+    print(pay(50), end=" ")
+    print(pay(200))
+except NameError:
+    print("NameError")
+"""
+answer = "50 NameError"
+explain = "The compiler writes down the name dicsount and does not look for it. Only the instruction that needs the name does, and that one did not run in the first call."
+
+[[question]]
+id = "one-code-object"
+code = """
+def make(number):
+    def show():
+        return number
+    return show
+
+one, two = make(1), make(2)
+print(one is two, one.__code__ is two.__code__, one.__code__ in make.__code__.co_consts)
+"""
+answer = "False True True"
+explain = "Each call of make creates a new function, but the body was compiled only once. Its code object is a constant of the code of make. The two functions differ in their closures."
+
+[[question]]
+id = "a-frame-that-stays"
+code = """
+import weakref
+
+class Table:
+    pass
+
+def work():
+    table = Table()
+    seen.append(weakref.ref(table))
+    raise ValueError("broken")
+
+seen = []
+try:
+    work()
+except ValueError as error:
+    saved = error
+before = seen[0]() is not None
+del saved
+print(before, seen[0]() is not None)
+"""
+answer = "True False"
+explain = "The exception refers to its traceback, the traceback to the frame of work(), and the frame to the variable table. When the exception goes, all of that goes with it."
+
+[[question]]
+id = "writing-into-a-running-function"
+code = """
+import sys
+
+def number():
+    value = 1
+    sys._getframe().f_locals["value"] = 2
+    return value
+
+print(number())
+"""
+answer = { "3.12" = "1", "3.13, 3.14, 3.15, 3.14t, 3.15t" = "2" }
+explain = "Until 3.12, f_locals of a function was a copy in a dictionary, and changes to it were lost. From 3.13 on, it is a view of the real variables."
+
+[[question]]
+id = "general-and-special"
+code = """
+import dis
+
+def add(left, right):
+    return left + right
+
+for _ in range(1000):
+    add(1, 2)
+
+def names(adaptive):
+    found = dis.get_instructions(add, adaptive=adaptive)
+    return [item.opname for item in found if "BINARY" in item.opname]
+
+print(names(False) == names(True), names(False))
+"""
+answer = "False ['BINARY_OP']"
+explain = "dis shows the instructions that the compiler wrote, unless you ask for the adaptive ones. After many calls with integers, those contain BINARY_OP_ADD_INT."
+
+[[question]]
+id = "told-only-once"
+code = """
+import sys
+
+def step():
+    pass
+
+calls = []
+def on_start(code, offset):
+    calls.append(code.co_name)
+    return sys.monitoring.DISABLE
+
+sys.monitoring.use_tool_id(4, "quiz")
+sys.monitoring.register_callback(4, sys.monitoring.events.PY_START, on_start)
+sys.monitoring.set_local_events(4, step.__code__, sys.monitoring.events.PY_START)
+for _ in range(3):
+    step()
+print(len(calls))
+"""
+answer = "1"
+explain = "A callback that returns DISABLE says that it has seen enough of this place. Python removes the event from the instruction, so the other calls cost nothing at all."

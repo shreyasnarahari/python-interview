@@ -1,0 +1,1 @@
+# rejected by: test_one_name_in_two_packages

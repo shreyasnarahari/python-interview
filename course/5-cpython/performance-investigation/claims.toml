@@ -1,0 +1,55 @@
+[[claim]]
+id = "stdlib.profiling.package"
+statement = "The package profiling, with profiling.sampling and profiling.tracing, is new in 3.15."
+category = "stdlib"
+source = "https://docs.python.org/3/library/profiling.html"
+imports = ["importlib.util"]
+probe = "importlib.util.find_spec('profiling') is not None"
+
+[claim.expect]
+"3.12, 3.13, 3.14, 3.14t" = false
+"3.15, 3.15t" = true
+
+[[claim]]
+id = "stdlib.profile.deprecated"
+statement = "The module profile, written in Python, is deprecated from 3.15 on. cProfile is not."
+category = "stdlib"
+source = "https://docs.python.org/3/library/profile.html"
+imports = ["warnings"]
+setup = """
+def warns(name):
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        __import__(name)
+    return any(item.category is DeprecationWarning for item in caught)
+"""
+probe = "[warns('cProfile'), warns('profile')]"
+
+[claim.expect]
+"3.12, 3.13, 3.14, 3.14t" = [false, false]
+"3.15, 3.15t" = [false, true]
+
+[[claim]]
+id = "cpython.jit.off"
+statement = "The JIT compiler, if a build has one at all, is off unless somebody switches it on."
+category = "cpython"
+source = "https://docs.python.org/3/library/sys.html#sys._jit"
+tag = "v3.15.3"
+path = "Python/sysmodule.c"
+symbol = "_jit_is_enabled_impl"
+imports = ["sys"]
+probe = "hasattr(sys, '_jit') and sys._jit.is_enabled()"
+
+[claim.expect]
+"3.12, 3.13, 3.14, 3.15, 3.14t, 3.15t" = false
+
+[[claim]]
+id = "stdlib.re.keeps-patterns"
+statement = "The functions of re keep the patterns that they have compiled, so the same text is not compiled again."
+category = "stdlib"
+source = "https://docs.python.org/3/library/re.html#re.compile"
+imports = ["re"]
+probe = "re.compile('a+b') is re.compile('a+b')"
+
+[claim.expect]
+"3.12, 3.13, 3.14, 3.15, 3.14t, 3.15t" = true

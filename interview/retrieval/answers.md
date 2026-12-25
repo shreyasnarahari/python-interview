@@ -1,6 +1,6 @@
 # Retrieval reference answers
 
-These are comparison notes, not scripts to memorize. After comparing, repeat the prompt with a changed contract as required by the [mastery-gate rules](../../docs/assessment-rubrics.md#mastery-gate-rules).
+These are comparison notes, not scripts to memorize. After comparing, repeat the prompt with a changed contract as required by the [rules for gates](../../docs/assessment-rubrics.md#rules-for-gates).
 
 ## R1 — Closure cells in a registry
 
@@ -78,23 +78,9 @@ with closing(read_lines(path)) as reader:
 
 ## R4 — Preserve a callable's public signature
 
-Without annotations on `log_calls` and `wrapper`, strict checking cannot preserve `scale`'s positional-only `value`, keyword-only `factor`, or `int` return type. `*args` and `**kwargs` need the parameter specification to type their forwarding.
+Without annotations on `log_calls` and `wrapper`, strict checking cannot preserve `scale`'s positional-only `value`, keyword-only `factor`, or `int` return type. `Callable[..., R]` keeps the return type and gives up the parameters.
 
-Python 3.12+ can express the decorator directly with generic function syntax:
-
-```python illustrative
-from collections.abc import Callable
-from functools import wraps
-
-
-def log_calls[**P, R](func: Callable[P, R]) -> Callable[P, R]:
-    @wraps(func)
-    def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
-        print(f"calling {func.__name__}")
-        return func(*args, **kwargs)
-
-    return wrapper
-```
+Two type parameters are needed: one that stands for all parameters of the function together, and one for its result. Both appear in the type of the argument and in the type of what the decorator returns, and `wrapper` has to pass its own `*args` and `**kwargs` on with the first one. The [typing unit](../../course/3-engineering/typing/) explains the notation with a decorator that removes a parameter, and its diagnose task checks an answer to this prompt with a strict checker.
 
 A valid fixture is `scale(3, factor=4)` with inferred type `int`; `scale(3, factor="4")` must be rejected. Also test that omitting the required positional argument is rejected. `@wraps` updates runtime metadata such as `__name__`, `__doc__`, and `__wrapped__`; it does not repair incomplete static annotations.
 

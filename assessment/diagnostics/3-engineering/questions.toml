@@ -1,0 +1,126 @@
+[[question]]
+id = "a-green-test"
+unit = "testing-and-debugging"
+code = """
+def area(side):
+    return side * 2  # a bug: it should be side * side
+
+def test_area():
+    for side in (0, 2):
+        assert area(side) == side * side
+
+try:
+    test_area()
+    print("green")
+except AssertionError:
+    print("red")
+"""
+answer = "green"
+explain = "For 0 and 2, doubling and squaring give the same result. A test is worth as much as the wrong versions that it can tell from the right one."
+
+[[question]]
+id = "what-a-mock-checks"
+unit = "testing-and-debugging"
+code = """
+from unittest.mock import Mock
+
+send = Mock()
+send("ada", subject="hi")
+print(send.called, send.call_args == (("ada",), {"subject": "hi"}), bool(send.was_ever_used()))
+"""
+answer = "True True True"
+explain = "A mock records its calls, so the first two are real checks. The last one is an invented method that returns another mock, which is true."
+
+[[question]]
+id = "types-at-run-time"
+unit = "typing"
+code = """
+def names(rows: list[dict[str, str]]) -> list[str]:
+    return [row["name"] for row in rows]
+
+print(names([{"name": 5}]))
+"""
+answer = "[5]"
+explain = "Nothing compares the values with the annotations while the program runs. A type checker would have reported the call."
+
+[[question]]
+id = "what-is-left-of-a-list"
+unit = "typing"
+code = """
+try:
+    print(isinstance([1], list[int]))
+except TypeError as error:
+    print("TypeError", isinstance([1], list))
+"""
+answer = "TypeError True"
+explain = "At run time, a list does not know what it is supposed to contain. isinstance() works with list, but refuses list[int]."
+
+[[question]]
+id = "where-the-command-runs"
+unit = "packaging"
+code = """
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+with tempfile.TemporaryDirectory() as folder:
+    package = Path(folder, "tool")
+    package.mkdir()
+    Path(package, "__init__.py").write_text("")
+    Path(package, "data.txt").write_text("hello")
+    Path(package, "show.py").write_text("print(open('data.txt').read())")
+    command = [sys.executable, "-m", "tool.show"]
+    codes = [subprocess.run(command, cwd=folder, capture_output=True).returncode]
+    command = [sys.executable, str(package / "show.py")]
+    codes.append(subprocess.run(command, cwd=package, capture_output=True).returncode)
+print(codes)
+"""
+answer = "[1, 0]"
+explain = "open('data.txt') looks in the current folder, not next to the module. Files that belong to a package are found with importlib.resources."
+
+[[question]]
+id = "which-versions-fit"
+unit = "packaging"
+code = """
+from packaging.specifiers import SpecifierSet
+
+fits = SpecifierSet(">=1.2,<2")
+print([v for v in ("1.10", "1.2", "1.1.9", "2.0") if v in fits])
+"""
+answer = "['1.10', '1.2']"
+explain = "Versions are compared number by number, so 1.10 is later than 1.2. The upper limit excludes 2.0 itself."
+
+[[question]]
+id = "who-writes-the-line"
+unit = "observability"
+code = """
+import io
+import logging
+
+out = io.StringIO()
+logging.basicConfig(stream=out, level=logging.WARNING, format="%(name)s %(message)s")
+log = logging.getLogger("shop.cart")
+log.info("added %d", 1)
+log.warning("only %d left", 2)
+print(out.getvalue().splitlines())
+"""
+answer = "['shop.cart only 2 left']"
+explain = "The logger has no level of its own, so that of the root counts, which is WARNING. The record then goes to the handler of the root."
+
+[[question]]
+id = "a-value-in-an-error"
+unit = "observability"
+code = """
+def check(token):
+    if len(token) != 4:
+        raise ValueError(f"bad token {token!r}")
+
+try:
+    check("s3cret")
+except ValueError as error:
+    line = {"token": "[redacted]", "error": str(error)}
+print("s3cret" in str(line))
+"""
+answer = "True"
+explain = "The field was hidden, but the text of the error contains the value as well. A known secret has to be replaced everywhere in the line."

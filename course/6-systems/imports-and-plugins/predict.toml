@@ -1,0 +1,95 @@
+[[question]]
+id = "imported-twice-run-once"
+code = """
+import sys
+import types
+
+runs = []
+module = types.ModuleType("shop")
+sys.modules["shop"] = module
+module.name = "first"
+
+import shop
+shop.name = "changed"
+import shop as again
+print(again.name, again is module)
+"""
+answer = "changed True"
+explain = "Both statements find the name in sys.modules and take what is there. No finder is asked, and no code runs, even though there is no file called shop."
+
+[[question]]
+id = "a-copied-setting"
+code = """
+import sys
+import types
+
+config = sys.modules["config"] = types.ModuleType("config")
+config.DEBUG = False
+
+import config
+from config import DEBUG
+
+config.DEBUG = True
+print(config.DEBUG, DEBUG)
+"""
+answer = "True False"
+explain = "from config import DEBUG binds a name of your module to the object that was there at that moment. Later changes of config.DEBUG do not reach it."
+
+[[question]]
+id = "none-in-sys-modules"
+code = """
+import sys
+
+sys.modules["json"] = None
+try:
+    import json
+    print("imported")
+except ImportError as error:
+    print(type(error).__name__)
+"""
+answer = "ModuleNotFoundError"
+explain = "None in sys.modules means: this module cannot be imported. That is a simple way to test what your program does when an optional library is missing."
+
+[[question]]
+id = "what-a-failed-import-leaves"
+code = """
+import importlib
+import pathlib
+import sys
+import tempfile
+
+folder = pathlib.Path(tempfile.mkdtemp())
+(folder / "helper_a.py").write_text("")
+(folder / "broken_a.py").write_text("import helper_a\\nraise ValueError\\n")
+sys.path.insert(0, str(folder))
+try:
+    importlib.import_module("broken_a")
+except ValueError:
+    print("broken_a" in sys.modules, "helper_a" in sys.modules)
+"""
+answer = "False True"
+explain = "The import system removes the module that has failed. Modules that were loaded on the way have not failed, and stay."
+
+[[question]]
+id = "the-name-of-a-script"
+code = """
+import sys
+
+class Order:
+    pass
+
+print(Order.__module__, "__main__" in sys.modules)
+"""
+answer = "__main__ True"
+explain = "The file that you start is a module with the name __main__, whatever the file is called. If another module imports it under its real name, it runs a second time, and there are two classes Order."
+
+[[question]]
+id = "what-import-binds"
+code = """
+import os.path
+import xml.sax as reader
+
+print("os" in globals(), "path" in globals(), reader.__name__)
+"""
+answer = "True False xml.sax"
+explain = "import a.b binds a, the outermost package. import a.b as c binds c to the module a.b itself."

@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "textstats"
+version = "1.0.0"
+description = "Count the words of a text"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+textstats = "textstats.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+# Setuptools takes the Python files. Every other file has to be named.
+[tool.setuptools.package-data]
+textstats = ["py.typed"]

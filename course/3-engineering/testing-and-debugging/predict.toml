@@ -1,0 +1,75 @@
+[[question]]
+id = "no-error-no-assertion"
+code = """
+def parse(text):
+    return 0  # should raise ValueError for an empty text
+
+def test_empty_text():
+    try:
+        parse("")
+    except ValueError:
+        assert True
+
+try:
+    test_empty_text()
+    print("green")
+except AssertionError:
+    print("red")
+"""
+answer = "green"
+explain = "parse() raised nothing, so the except branch did not run, and the test ended without looking at anything. pytest.raises(ValueError) would have failed."
+
+[[question]]
+id = "any-error-will-do"
+code = """
+import pytest
+
+def withdraw(balance, amount):
+    if amount > balance:
+        raise ValueError("not enough money")
+
+with pytest.raises(Exception) as caught:
+    withdraw(balance=10, amout=20)
+print(caught.type.__name__)
+"""
+answer = "TypeError"
+explain = "The test has a typo in amout, so withdraw() never ran. pytest.raises(Exception) accepts that error as well, and the test is green for the wrong reason."
+
+[[question]]
+id = "a-mock-says-yes"
+code = """
+from unittest.mock import Mock, create_autospec
+
+class Account:
+    def is_open(self): ...
+
+print(bool(Mock().is_opne()), hasattr(create_autospec(Account), "is_opne"))
+"""
+answer = "True False"
+explain = "A plain Mock invents every attribute, also misspelled ones, and its results are true. A mock made from the real class knows which names exist."
+
+[[question]]
+id = "a-seed"
+code = """
+import random
+
+random.seed(7)
+first = [random.random() for _ in range(3)]
+random.seed(7)
+random.random()
+second = [random.random() for _ in range(2)]
+print(first == second, first[1:] == second)
+"""
+answer = "False True"
+explain = "A seed fixes the sequence, not the meaning of each number. One more call shifts all numbers behind it. A test that relies on a seed can break when the code asks for one number more."
+
+[[question]]
+id = "every-digit"
+code = """
+import re
+
+text = "٣m"  # an Arabic three
+print(bool(re.match(r"[0-9]+m", text)), bool(re.match(r"\\d+m", text)), int("٣"))
+"""
+answer = "False True 3"
+explain = "In a text pattern, \\d matches decimal digits of every script, and int() accepts them. Only [0-9] means the ten digits that you probably had in mind."

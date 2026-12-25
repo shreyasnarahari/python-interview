@@ -1,0 +1,110 @@
+[[claim]]
+id = "cpython.bytecode.increment-reads-then-writes"
+statement = "box.count += 1 compiles to a separate read and write of the attribute."
+category = "cpython"
+source = "https://docs.python.org/3/library/dis.html"
+tag = "v3.15.3"
+path = "Python/codegen.c"
+symbol = "codegen_augassign"
+imports = ["dis"]
+setup = """
+def increment(box):
+    box.count += 1
+"""
+probe = "[i.opname for i in dis.get_instructions(increment) if i.opname.endswith('_ATTR')]"
+
+[claim.expect]
+"3.12, 3.13, 3.14, 3.15, 3.14t, 3.15t" = ["LOAD_ATTR", "STORE_ATTR"]
+
+[[claim]]
+id = "cpython.threads.switch-interval"
+statement = "The default switch interval is 5 milliseconds."
+category = "cpython"
+source = "https://docs.python.org/3/library/sys.html#sys.setswitchinterval"
+tag = "v3.15.3"
+path = "Python/ceval_gil.c"
+symbol = "DEFAULT_INTERVAL"
+imports = ["sys"]
+probe = "sys.getswitchinterval()"
+
+[claim.expect]
+"3.12, 3.13, 3.14, 3.15, 3.14t, 3.15t" = 0.005
+
+[[claim]]
+id = "cpython.gil.one-thread-at-a-time"
+statement = "On builds with a GIL, a thread that computes keeps all others from running Python code. On free-threaded builds, both run."
+category = "cpython"
+source = "https://docs.python.org/3/glossary.html#term-global-interpreter-lock"
+tag = "v3.15.3"
+path = "Python/ceval_gil.c"
+symbol = "take_gil"
+imports = ["sys", "threading", "time"]
+setup = """
+def had_to_wait():
+    # With a long switch interval, a thread gives up the GIL only when it ends or waits.
+    sys.setswitchinterval(100)
+    started, ended = threading.Event(), []
+
+    def compute():
+        started.set()
+        end = time.perf_counter() + 0.2
+        while time.perf_counter() < end:
+            pass
+        ended.append(True)
+
+    thread = threading.Thread(target=compute)
+    thread.start()
+    started.wait()
+    result = bool(ended)
+    thread.join()
+    return result
+"""
+# On a busy machine, the other thread may come late once, but hardly three times.
+probe = "all(had_to_wait() for _ in range(3))"
+
+[claim.expect]
+"3.12, 3.13, 3.14, 3.15" = true
+"3.14t, 3.15t" = false
+
+[[claim]]
+id = "cpython.threads.single-operations-are-whole"
+statement = "list.append, setting a dict entry and replacing a reference are not torn apart by other threads, with or without a GIL."
+category = "cpython"
+source = "https://docs.python.org/3/faq/library.html#what-kinds-of-global-value-mutation-are-thread-safe"
+tag = "v3.15.3"
+path = "Objects/listobject.c"
+symbol = "_PyList_AppendTakeRefListResize"
+imports = ["threading"]
+setup = """
+def damage():
+    items, table, box, torn = [], {}, [(0, 0)], []
+    start, stop = threading.Barrier(5), threading.Event()
+
+    def write(number):
+        start.wait()
+        for index in range(5000):
+            items.append(index)
+            table[number, index] = index
+            box[0] = (index, index)
+
+    def read():
+        start.wait()
+        while not stop.is_set():
+            left, right = box[0]
+            if left != right:
+                torn.append((left, right))
+
+    reader = threading.Thread(target=read)
+    writers = [threading.Thread(target=write, args=(number,)) for number in range(4)]
+    for thread in [reader, *writers]:
+        thread.start()
+    for thread in writers:
+        thread.join()
+    stop.set()
+    reader.join()
+    return [len(items), len(table), len(torn)]
+"""
+probe = "damage()"
+
+[claim.expect]
+"3.12, 3.13, 3.14, 3.15, 3.14t, 3.15t" = [20000, 20000, 0]

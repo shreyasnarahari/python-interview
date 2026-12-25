@@ -1,0 +1,53 @@
+question = "Can one change make reading and counting events clearly faster, without changing any result?"
+
+[profile]
+file = "profile.txt"
+command = "python experiments.py profile, with streamforge 1.2 installed"
+date = 2026-12-25T10:33:14+05:30
+finding = """
+Without the lines that belong to creating the test data, reading and counting takes 0.28 seconds.
+json.loads() and what it calls have 0.11 of them, but the C function that does the real work,
+raw_decode(), only 0.02. The rest is Python code around it. No other single function stands out.
+"""
+
+[[hypothesis]]
+id = "decoder"
+statement = "If raw_decode() is called directly, about a fifth of the time goes, because json.loads() and decode() run Python code and two regular expressions for each line."
+baseline = "original"
+candidate = "decoder"
+measurement = "decoder.json"
+verdict = "confirmed"
+
+[[hypothesis]]
+id = "levels"
+statement = "If levels are found in a dictionary, little is won, because calling an enumeration with a value is already a dictionary lookup inside."
+baseline = "original"
+candidate = "levels"
+measurement = "levels.json"
+verdict = "rejected"
+
+[[hypothesis]]
+id = "mutable"
+statement = "If events are not frozen, creating them gets cheaper, because a frozen class sets its fields through object.__setattr__(); but creating them is a small part of the work."
+baseline = "original"
+candidate = "mutable"
+measurement = "mutable.json"
+verdict = "rejected"
+
+[[hypothesis]]
+id = "counter"
+statement = "If a Counter counts the values, the loop moves into C and gets faster, because Python code no longer runs for every event."
+baseline = "original"
+candidate = "counter"
+measurement = "counter.json"
+verdict = "rejected"
+
+[decision]
+smallest_effect = 0.15
+change = "decoder"
+because = """
+It saves a third of the time in this measurement, in every round, and a quarter in two earlier ones.
+It costs a helper of six lines that has to know which spaces JSON allows. Events that can be changed
+are 9 % cheaper in every round, which is real, but below the limit that was set before, and it would
+break a promise. The Counter is slower, because the generator that feeds it is Python code again.
+"""

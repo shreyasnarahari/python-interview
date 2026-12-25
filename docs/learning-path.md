@@ -1,72 +1,89 @@
-# Modern Python mastery learning path
+# Learning path
 
-The core path is cumulative. Complete each module lab and its mastery gate before relying on the corresponding skill in a project. Experienced developers may take a stage diagnostic and enter at the first stage containing an unfamiliar competency.
+The course is cumulative: each stage uses the ones before it.
 
-## Stage 1 — Language semantics
+## Where to begin
 
-Build reliable mental models before implementation details.
+`uv run python tools/learn.py diagnose <stage>` asks 8 to 12 questions about a stage and gives you a short repair. It names the first unit in which something was missing. If nothing was, go on to the next stage. The stages are `1-semantics`, `2-object-model`, `3-engineering` and `4-concurrency`.
 
-1. [Names, objects, and mutability](../curriculum/01-language-semantics/01-names-objects-mutability/README.md) — `curriculum/01-language-semantics/01-names-objects-mutability`
-2. [Control flow and pattern matching](../curriculum/01-language-semantics/02-control-flow-pattern-matching/README.md) — `curriculum/01-language-semantics/02-control-flow-pattern-matching`
-3. [Functions, scope, and annotations](../curriculum/01-language-semantics/03-functions-scope-annotations/README.md) — `curriculum/01-language-semantics/03-functions-scope-annotations`
-4. [Data structures, equality, and hashing](../curriculum/01-language-semantics/04-data-structures-equality-hashing/README.md) — `curriculum/01-language-semantics/04-data-structures-equality-hashing`
+If you would rather see everything, begin with the first unit.
 
-## Stage 2 — Pythonic design
+## How to work through a unit
 
-Use protocols and composition to build clear, resource-safe APIs.
+1. **Predict.** `uv run python tools/learn.py predict <unit>` shows short programs and asks what they print. Do this before you read the lesson, because a wrong prediction tells you what to look for.
+2. **Read** the unit's `lesson.md`.
+3. **Build and diagnose.** Edit your copies in `work/`, then run `uv run python tools/learn.py check <unit>`.
+4. **Pass the gate.** `uv run python tools/learn.py gate <unit>` opens once the first three steps are done.
 
-1. [Iterators, generators, and streaming](../curriculum/02-pythonic-design/01-iterators-generators-streaming/README.md) — `curriculum/02-pythonic-design/01-iterators-generators-streaming`
-2. [Exceptions and context managers](../curriculum/02-pythonic-design/02-exceptions-context-managers/README.md) — `curriculum/02-pythonic-design/02-exceptions-context-managers`
-3. [Data model, OOP, and descriptors](../curriculum/02-pythonic-design/03-data-model-oop-descriptors/README.md) — `curriculum/02-pythonic-design/03-data-model-oop-descriptors`
-4. [Protocols, generics, and dataclasses](../curriculum/02-pythonic-design/04-protocols-generics-dataclasses/README.md) — `curriculum/02-pythonic-design/04-protocols-generics-dataclasses`
-5. [Standard library by problem](../curriculum/02-pythonic-design/05-standard-library-by-problem/README.md) — `curriculum/02-pythonic-design/05-standard-library-by-problem`
+`uv run python tools/learn.py status` shows how far you are.
 
-**Integration evidence:** complete `projects/01-streaming-cli` after the engineering stage.
+## Stage 1: semantics
 
-## Stage 3 — Engineering
+What names, values and calls really do.
 
-Make correctness, diagnostics, and distribution part of everyday coding.
+1. [Names and calls](../course/1-semantics/names-and-calls/lesson.md) — `course/1-semantics/names-and-calls`
+2. [Equality and hashing](../course/1-semantics/equality-and-hashing/lesson.md) — `course/1-semantics/equality-and-hashing`
+3. [Iteration](../course/1-semantics/iteration/lesson.md) — `course/1-semantics/iteration`
+4. [Errors and resources](../course/1-semantics/errors-and-resources/lesson.md) — `course/1-semantics/errors-and-resources`
 
-1. [Testing and debugging](../curriculum/03-engineering/01-testing-debugging/README.md) — `curriculum/03-engineering/01-testing-debugging`
-2. [Logging and observability](../curriculum/03-engineering/02-logging-observability/README.md) — `curriculum/03-engineering/02-logging-observability`
-3. [Advanced static typing](../curriculum/03-engineering/03-advanced-static-typing/README.md) — `curriculum/03-engineering/03-advanced-static-typing`
-4. [Packaging, dependencies, and CI](../curriculum/03-engineering/04-packaging-dependencies-ci/README.md) — `curriculum/03-engineering/04-packaging-dependencies-ci`
+## Stage 2: the object model
 
-## Stage 4 — Concurrency and async
+What `obj.name`, `a + b` and `class` do, and how to change it responsibly.
 
-Prove lifetime and synchronization behavior under failure.
+1. [Attribute lookup](../course/2-object-model/attribute-lookup/lesson.md) — `course/2-object-model/attribute-lookup`
+2. [Descriptors](../course/2-object-model/descriptors/lesson.md) — `course/2-object-model/descriptors`
+3. [Operators and containers](../course/2-object-model/operators-and-containers/lesson.md) — `course/2-object-model/operators-and-containers`
+4. [Class creation](../course/2-object-model/class-creation/lesson.md) — `course/2-object-model/class-creation`
 
-1. [Threading and synchronization](../curriculum/04-concurrency-and-async/01-threading-and-synchronization/README.md) — `curriculum/04-concurrency-and-async/01-threading-and-synchronization`
-2. [Processes, IPC, and the GIL](../curriculum/04-concurrency-and-async/02-processes-ipc-and-gil/README.md) — `curriculum/04-concurrency-and-async/02-processes-ipc-and-gil`
-3. [Asyncio task lifetimes](../curriculum/04-concurrency-and-async/03-asyncio-task-lifetimes/README.md) — `curriculum/04-concurrency-and-async/03-asyncio-task-lifetimes`
-4. [Cancellation, backpressure, and context](../curriculum/04-concurrency-and-async/04-cancellation-backpressure-context/README.md) — `curriculum/04-concurrency-and-async/04-cancellation-backpressure-context`
-5. [Free-threaded experiments](../curriculum/04-concurrency-and-async/05-free-threaded-experiments/README.md) — `curriculum/04-concurrency-and-async/05-free-threaded-experiments`
+## Stage 3: engineering
 
-**Integration evidence:** complete `projects/02-resilient-async-pipeline`.
+Tests that find bugs, types that prevent them, packages that install, and logs that explain.
 
-## Stage 5 — CPython and performance
+1. [Testing and debugging](../course/3-engineering/testing-and-debugging/lesson.md) — `course/3-engineering/testing-and-debugging`
+2. [Typing](../course/3-engineering/typing/lesson.md) — `course/3-engineering/typing`
+3. [Packaging](../course/3-engineering/packaging/lesson.md) — `course/3-engineering/packaging`
+4. [Observability](../course/3-engineering/observability/lesson.md) — `course/3-engineering/observability`
 
-Connect observable behavior to versioned implementation details and measurements.
+**Then:** ship [streamforge 1.0](../system/1.0/brief.md), the first release of a package that you will keep changing. [How this works](../system/README.md).
 
-1. [Bytecode and frames](../curriculum/05-cpython-and-performance/01-bytecode-and-frames/README.md) — `curriculum/05-cpython-and-performance/01-bytecode-and-frames`
-2. [Reference counting and cyclic GC](../curriculum/05-cpython-and-performance/02-reference-counting-and-cyclic-gc/README.md) — `curriculum/05-cpython-and-performance/02-reference-counting-and-cyclic-gc`
-3. [Memory and the buffer protocol](../curriculum/05-cpython-and-performance/03-memory-and-buffer-protocol/README.md) — `curriculum/05-cpython-and-performance/03-memory-and-buffer-protocol`
-4. [Profiling and benchmarking](../curriculum/05-cpython-and-performance/04-profiling-and-benchmarking/README.md) — `curriculum/05-cpython-and-performance/04-profiling-and-benchmarking`
-5. [Native optimization options](../curriculum/05-cpython-and-performance/05-native-optimization-options/README.md) — `curriculum/05-cpython-and-performance/05-native-optimization-options`
+## Stage 4: concurrency
 
-**Integration evidence:** complete `projects/03-performance-investigation`.
+Correct behavior when several things happen at once, fail, or are cancelled.
 
-## Stage 6 — Expert synthesis
+1. [Threads and races](../course/4-concurrency/threads-and-races/lesson.md) — `course/4-concurrency/threads-and-races`
+2. [Processes](../course/4-concurrency/processes/lesson.md) — `course/4-concurrency/processes`
+3. [Asyncio lifetimes](../course/4-concurrency/asyncio-lifetimes/lesson.md) — `course/4-concurrency/asyncio-lifetimes`
+4. [Cancellation under load](../course/4-concurrency/cancellation-under-load/lesson.md) — `course/4-concurrency/cancellation-under-load`
+5. [Free-threading](../course/4-concurrency/free-threading/lesson.md) — `course/4-concurrency/free-threading`
 
-Build and maintain extensible systems without unnecessary magic.
+**Then:** ship [streamforge 1.1](../system/1.1/brief.md).
 
-1. [Import system and plugins](../curriculum/06-expert-synthesis/01-import-system-and-plugins/README.md) — `curriculum/06-expert-synthesis/01-import-system-and-plugins`
-2. [Metaprogramming trade-offs](../curriculum/06-expert-synthesis/02-metaprogramming-tradeoffs/README.md) — `curriculum/06-expert-synthesis/02-metaprogramming-tradeoffs`
-3. [Context variables and diagnostics](../curriculum/06-expert-synthesis/03-contextvars-and-diagnostics/README.md) — `curriculum/06-expert-synthesis/03-contextvars-and-diagnostics`
-4. [Compatibility and migration](../curriculum/06-expert-synthesis/04-compatibility-and-migration/README.md) — `curriculum/06-expert-synthesis/04-compatibility-and-migration`
+## Stage 5: CPython and performance
 
-**Final evidence:** complete `projects/04-capstone-plugin-package` and defend its design against the capstone rubric.
+How the interpreter does its work, and how to find out instead of guessing.
+
+1. [Execution and source](../course/5-cpython/execution-and-source/lesson.md) — `course/5-cpython/execution-and-source`
+2. [Memory and garbage collection](../course/5-cpython/memory-and-gc/lesson.md) — `course/5-cpython/memory-and-gc`
+3. [Performance investigation](../course/5-cpython/performance-investigation/lesson.md) — `course/5-cpython/performance-investigation`
+4. [Native boundaries](../course/5-cpython/native-boundaries/lesson.md) — `course/5-cpython/native-boundaries`
+5. [Subinterpreters](../course/5-cpython/subinterpreters/lesson.md) — `course/5-cpython/subinterpreters`
+
+**Then:** nothing to ship yet. Release 1.3 uses this stage, after plugins.
+
+## Stage 6: systems
+
+Extending and changing what other people depend on.
+
+1. [Imports and plugins](../course/6-systems/imports-and-plugins/lesson.md) — `course/6-systems/imports-and-plugins`
+2. [API evolution](../course/6-systems/api-evolution/lesson.md) — `course/6-systems/api-evolution`
+
+**Then:** ship [1.2](../system/1.2/brief.md) after the first unit, and [1.3](../system/1.3/brief.md) and [2.0](../system/2.0/brief.md) after the second. Defend the result against the rubric in [assessment-rubrics.md](assessment-rubrics.md).
+
+## At the end
+
+1. **Practise.** `uv run python tools/learn.py practice` lists two tasks against the clock for each stage. Take them some weeks after the stage, when you have forgotten the details.
+2. **Defend.** `uv run python tools/learn.py ship defence` begins the [final defence](../assessment/defence/brief.md): a change request against your own `streamforge` 2.0.
 
 ## Optional interview track
 
-Use `interview/` only after the related mastery gate. It provides retrieval, debugging, design-review, and company-inspired practice; it is not a substitute for the projects.
+Use [`interview/`](../interview/README.md) after the units it links to. It does not replace the gates or the releases.

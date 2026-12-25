@@ -1,0 +1,78 @@
+[[question]]
+id = "annotations-do-not-convert"
+code = """
+def double(value: int) -> int:
+    return value * 2
+
+result: int = double("7")
+print(result, type(result).__name__)
+"""
+answer = "77 str"
+explain = "Python ignores the annotations, also the one on result. A checker would have rejected the call, but nobody asked it."
+
+[[question]]
+id = "what-cast-does"
+code = """
+from typing import cast
+
+value = cast(int, "7")
+print(type(value).__name__, value == 7)
+"""
+answer = "str False"
+explain = "cast() returns its second argument unchanged. It is a message to the checker, and does nothing at run time."
+
+[[question]]
+id = "a-typed-dict-at-run-time"
+code = """
+from typing import TypedDict
+
+class User(TypedDict):
+    name: str
+    age: int
+
+user = User(name="ada", age="unknown", admin=True)
+print(type(user).__name__, len(user))
+"""
+answer = "dict 3"
+explain = "A TypedDict is an ordinary dict. The wrong type and the extra key would be errors for a checker, but nothing looks at them at run time."
+
+[[question]]
+id = "a-protocol-asks-for-names"
+code = """
+from typing import Protocol, runtime_checkable
+
+@runtime_checkable
+class Loader(Protocol):
+    def load(self, data: str) -> str: ...
+
+class Truck:
+    def load(self, crates, forklift):
+        return 5
+
+print(isinstance(Truck(), Loader), isinstance("text", Loader))
+"""
+answer = "True False"
+explain = "isinstance() with a runtime-checkable protocol only looks for the names. A truck has a load(), so it passes, although no call that fits the protocol would work."
+
+[[question]]
+id = "wraps-or-not"
+code = """
+from functools import wraps
+
+def plain(function):
+    def wrapper(*args):
+        return function(*args)
+    return wrapper
+
+def careful(function):
+    @wraps(function)
+    def wrapper(*args):
+        return function(*args)
+    return wrapper
+
+def greet(name: str) -> str: ...
+
+print(plain(greet).__name__, careful(greet).__name__, len(careful(greet).__annotations__))
+"""
+answer = "wrapper greet 2"
+explain = "wraps() copies the name, the docstring and the annotations at run time. It does not tell a type checker which parameters the wrapper takes."

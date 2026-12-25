@@ -1,0 +1,45 @@
+[[claim]]
+id = "python.finally.return-warning"
+statement = "From 3.14, compiling a return, break or continue that leaves a finally block gives a SyntaxWarning."
+category = "language"
+source = "https://peps.python.org/pep-0765/"
+imports = ["warnings"]
+setup = """
+source = '''
+def swallow():
+    try:
+        pass
+    finally:
+        return 1
+'''
+
+def warnings_while_compiling():
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        compile(source, "example", "exec")
+    return [warning.category.__name__ for warning in caught]
+"""
+probe = "warnings_while_compiling()"
+
+[claim.expect]
+"3.12, 3.13" = []
+"3.14, 3.15, 3.14t, 3.15t" = ["SyntaxWarning"]
+
+[[claim]]
+id = "python.except.without-parentheses"
+statement = "From 3.14, 'except A, B:' is allowed without parentheses. Before that it is a syntax error."
+category = "language"
+source = "https://peps.python.org/pep-0758/"
+setup = """
+def compiles(source):
+    try:
+        compile(source, "example", "exec")
+    except SyntaxError:
+        return False
+    return True
+"""
+probe = "compiles('try: pass\\nexcept KeyError, ValueError: pass')"
+
+[claim.expect]
+"3.12, 3.13" = false
+"3.14, 3.15, 3.14t, 3.15t" = true

@@ -1,0 +1,52 @@
+question = "Which single change makes summarize() clearly faster for a day of events, with the same report?"
+
+[profile]
+file = "profile.txt"
+command = "python experiments.py <original> profile"
+date = 2026-12-25T11:54:58+05:30
+finding = """
+complete() and the calls of deepcopy() below it take 0.44 of 0.75 seconds. clean() takes 0.07, and
+the parts of summarize() that are not in read() take 0.03 with everything they do. cProfile charges
+for every call, and deepcopy() makes 23 of them per event, so its real share is probably smaller.
+"""
+
+[[hypothesis]]
+id = "copies"
+statement = "If complete() writes the defaults down instead of copying them, up to half of the time goes, because deepcopy() walks through every part."
+baseline = "original"
+candidate = "literal"
+measurement = "copies.json"
+verdict = "confirmed"
+
+[[hypothesis]]
+id = "pattern"
+statement = "If the pattern is compiled once, little changes, because the re module keeps compiled patterns and only has to find it again."
+baseline = "original"
+candidate = "compiled"
+measurement = "pattern.json"
+verdict = "rejected"
+
+[[hypothesis]]
+id = "users"
+statement = "If users is a set, little changes, because a list of 60 names is searched quickly; with 60,000 users this would be the first thing to change."
+baseline = "list"
+candidate = "set"
+measurement = "users.json"
+verdict = "rejected"
+
+[[hypothesis]]
+id = "text"
+statement = "If the parts are joined, nothing changes, because the report has ten lines, however many events there are."
+baseline = "add"
+candidate = "join"
+measurement = "text.json"
+verdict = "rejected"
+
+[decision]
+smallest_effect = 0.10
+change = "copies"
+because = """
+It halves the time and changes one function. The set of users improved the median by 8 %, but was
+better in only 15 of 20 rounds, which is not enough to claim anything. The hypothesis "list" was not
+tested, because it would change the memory that is needed, not the work that is done.
+"""

@@ -1,0 +1,83 @@
+[[question]]
+id = "order-of-events"
+code = """
+log = []
+
+def work():
+    try:
+        log.append("try")
+        return "result"
+    except ValueError:
+        log.append("except")
+    else:
+        log.append("else")
+    finally:
+        log.append("finally")
+
+log.append(work())
+print(log)
+"""
+answer = "['try', 'finally', 'result']"
+explain = "finally runs also after a return, before the caller gets the result. else runs only if the try block ends normally, and a return is not that."
+
+[[question]]
+id = "an-exit-that-says-yes"
+code = """
+class Quiet:
+    def __enter__(self):
+        return self
+
+    def __exit__(self, kind, error, traceback):
+        return kind is not None
+
+with Quiet():
+    print("before", end=" ")
+    int("x")
+    print("after", end=" ")
+print("done")
+"""
+answer = "before done"
+explain = "A true result of __exit__ removes the error. The rest of the block is skipped all the same, and the program goes on after it."
+
+[[question]]
+id = "two-errors"
+code = """
+try:
+    try:
+        raise KeyError("first")
+    finally:
+        raise ValueError("second")
+except Exception as error:
+    print(type(error).__name__, type(error.__context__).__name__, error.__cause__)
+"""
+answer = "ValueError KeyError None"
+explain = "The new error replaces the one that was on its way. Python keeps the old one in __context__. __cause__ is set only by 'raise ... from ...'."
+
+[[question]]
+id = "an-error-in-a-group"
+code = """
+caught = []
+try:
+    try:
+        raise ExceptionGroup("both", [ValueError("a"), OSError("b")])
+    except* ValueError as group:
+        caught.append(type(group).__name__)
+except Exception as rest:
+    caught.append([type(error).__name__ for error in rest.exceptions])
+print(caught)
+"""
+answer = "['ExceptionGroup', ['OSError']]"
+explain = "except* takes the matching part, again as a group. What did not match is raised further, in a group of its own."
+
+[[question]]
+id = "a-name-that-disappears"
+code = """
+error = "before"
+try:
+    int("x")
+except ValueError as error:
+    pass
+print("error" in globals())
+"""
+answer = "False"
+explain = "At the end of the clause, Python deletes the name after as, also if it existed before. Otherwise the error, its traceback and all local variables would stay alive."

@@ -1,0 +1,1 @@
+# rejected by: test_plugins_of_2_0

@@ -1,0 +1,60 @@
+# rejected by: test_one_warning_for_each_call
+import functools
+import inspect
+import warnings
+from collections.abc import Callable
+
+
+def _keep_async[**P, T](function: Callable[P, T], wrapper: Callable[P, T]) -> Callable[P, T]:
+    if inspect.iscoroutinefunction(function):
+        inspect.markcoroutinefunction(wrapper)
+    return wrapper
+
+
+def _warn_before[**P, T](function: Callable[P, T], text: str) -> Callable[P, T]:
+    """What warnings.deprecated does, for Python 3.12."""
+
+    @functools.wraps(function)
+    def wrapper(*args: P.args, **kwargs: P.kwargs) -> T:
+        return function(*args, **kwargs)
+
+    warnings.warn(text, DeprecationWarning, stacklevel=2)
+    vars(wrapper)["__deprecated__"] = text
+    return _keep_async(function, wrapper)
+
+
+def deprecated[**P, T](
+    advice: str, *, since: str, removal: str
+) -> Callable[[Callable[P, T]], Callable[P, T]]:
+    def decorate(function: Callable[P, T]) -> Callable[P, T]:
+        name = getattr(function, "__qualname__", repr(function))
+        text = f"{name}() is deprecated since {since} and goes away in {removal}: {advice}"
+        return _warn_before(function, text)
+
+    return decorate
+
+
+def renamed_parameter[**P, T](
+    old: str, new: str, *, since: str, removal: str
+) -> Callable[[Callable[P, T]], Callable[..., T]]:
+    def decorate(function: Callable[P, T]) -> Callable[..., T]:
+        name = getattr(function, "__qualname__", repr(function))
+        if new not in inspect.signature(function).parameters:
+            raise TypeError(f"{name}() has no parameter {new!r}")
+        text = (
+            f"the argument {old!r} of {name}() is called {new!r} since {since}, "
+            f"and the old name goes away in {removal}"
+        )
+
+        @functools.wraps(function)
+        def wrapper(*args: P.args, **kwargs: P.kwargs) -> T:
+            if old in kwargs:
+                if new in kwargs:
+                    raise TypeError(f"{name}() got both {old!r} and {new!r}, which are the same")
+                warnings.warn(text, DeprecationWarning, stacklevel=2)
+                kwargs[new] = kwargs.pop(old)
+            return function(*args, **kwargs)
+
+        return _keep_async(function, wrapper)
+
+    return decorate

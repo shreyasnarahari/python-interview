@@ -1,0 +1,57 @@
+[[claim]]
+id = "copy.replace.exists"
+statement = "copy.replace() exists from 3.13 and calls __replace__."
+category = "stdlib"
+source = "https://docs.python.org/3/library/copy.html#copy.replace"
+imports = ["copy"]
+setup = """
+class Point:
+    def __replace__(self, **changes):
+        return changes
+
+def replaced():
+    return copy.replace(Point(), x=1) if hasattr(copy, "replace") else "absent"
+"""
+probe = "replaced()"
+
+[claim.expect]
+"3.12" = "absent"
+"3.13, 3.14, 3.15, 3.14t, 3.15t" = { x = 1 }
+
+[[claim]]
+id = "dataclasses.replace-method"
+statement = "Dataclasses have a __replace__ method from 3.13."
+category = "stdlib"
+source = "https://docs.python.org/3/whatsnew/3.13.html#copy"
+imports = ["dataclasses"]
+setup = """
+@dataclasses.dataclass
+class Point:
+    x: int = 0
+"""
+probe = "hasattr(Point, '__replace__')"
+
+[claim.expect]
+"3.12" = false
+"3.13, 3.14, 3.15, 3.14t, 3.15t" = true
+
+[[claim]]
+id = "python.notimplemented.truth-value"
+statement = "The truth value of NotImplemented is true up to 3.13, with a DeprecationWarning, and a TypeError from 3.14."
+category = "language"
+source = "https://docs.python.org/3/library/constants.html#NotImplemented"
+imports = ["warnings"]
+setup = """
+def truth_value():
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        try:
+            return [bool(NotImplemented), caught[0].category.__name__]
+        except TypeError:
+            return "TypeError"
+"""
+probe = "truth_value()"
+
+[claim.expect]
+"3.12, 3.13" = [true, "DeprecationWarning"]
+"3.14, 3.15, 3.14t, 3.15t" = "TypeError"

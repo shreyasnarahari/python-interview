@@ -1,0 +1,2 @@
+# rejected by: test_the_package
+# rejected by: test_the_oldest_python_still_works

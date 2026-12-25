@@ -1,0 +1,93 @@
+[[question]]
+id = "where-is-the-value"
+code = """
+class Shared:
+    def __get__(self, instance, owner):
+        return self.value
+
+    def __set__(self, instance, value):
+        self.value = value
+
+class Point:
+    x = Shared()
+    y = Shared()
+
+one, two = Point(), Point()
+one.x, one.y = 1, 2
+two.x = 10
+print(one.x, one.y)
+"""
+answer = "10 2"
+explain = "There are two descriptors, x and y, so the two attributes are separate. But all points share the descriptor x, and two.x replaced its only value."
+
+[[question]]
+id = "computed-once"
+code = """
+class Once:
+    def __init__(self, function):
+        self.function = function
+
+    def __get__(self, instance, owner):
+        print("computing", end=" ")
+        value = instance.__dict__[self.function.__name__] = self.function(instance)
+        return value
+
+class Circle:
+    @Once
+    def area(self):
+        return 3
+
+circle = Circle()
+print(circle.area + circle.area)
+"""
+answer = "computing 6"
+explain = "Once has no __set__, so it is a non-data descriptor. After the first read there is an entry in the instance dictionary, and that wins. The descriptor is not asked again."
+
+[[question]]
+id = "a-key-no-more"
+code = """
+class Column:
+    def __eq__(self, other):
+        return f"= {other}"
+
+try:
+    print({Column(): 1})
+except TypeError as error:
+    print(error.__class__.__name__, Column.__hash__)
+"""
+answer = "TypeError None"
+explain = "A class that defines __eq__ without __hash__ gets __hash__ = None. Python assumes that the inherited hash no longer fits the new equality."
+
+[[question]]
+id = "and-is-not-an-operator"
+code = """
+class Rule:
+    def __init__(self, text):
+        self.text = text
+
+    def __and__(self, other):
+        return Rule(f"{self.text} AND {other.text}")
+
+a, b = Rule("a"), Rule("b")
+print((a & b).text, "|", (a and b).text)
+"""
+answer = "a AND b | b"
+explain = "& calls __and__. The keyword and cannot be changed: it takes the truth value of a, which is true for any object without __bool__, and returns b."
+
+[[question]]
+id = "name-of-a-late-guest"
+code = """
+class Named:
+    name = "nobody told me"
+
+    def __set_name__(self, owner, name):
+        self.name = name
+
+class Form:
+    email = Named()
+
+Form.phone = Named()
+print(Form.email.name, "/", Form.phone.name)
+"""
+answer = "email / nobody told me"
+explain = "__set_name__ is called while the class statement creates the class. An attribute that is added later has to be told its name by hand."

@@ -1,0 +1,82 @@
+[[question]]
+id = "a-variable-in-another-interpreter"
+code = """
+import sys
+
+number = 1
+result = 1
+if sys.version_info >= (3, 14):
+    from concurrent import interpreters
+    other = interpreters.create()
+    other.exec("number = 5")
+    other.close()
+print(number)
+"""
+answer = "1"
+explain = "The code runs in the __main__ module of the other interpreter, which has a variable of its own. Ours is not even reachable from there."
+
+[[question]]
+id = "which-objects-are-the-same"
+code = """
+import sys
+
+data = bytearray(b"aaa")
+if sys.version_info >= (3, 14):
+    from concurrent import interpreters
+    other = interpreters.create()
+    other.prepare_main(copy=bytes(data), view=memoryview(data))
+    other.exec("view[1] = ord('b'); same = bytes(view) == copy; view.release()")
+    other.close()
+else:
+    data[1] = ord("b")
+print(data.decode())
+"""
+answer = "aba"
+explain = "Most objects are copied on their way. A memoryview is not: both sides look at the same bytes, so a change over there is visible here."
+
+[[question]]
+id = "modules-are-loaded-again"
+code = """
+import json
+import sys
+
+json.marker = "ours"
+answer = False
+if sys.version_info >= (3, 14):
+    from concurrent import interpreters
+    other = interpreters.create()
+    answer = other.call(lambda: hasattr(__import__("json"), "marker"))
+    other.close()
+print(answer)
+"""
+answer = "False"
+explain = "Each interpreter imports its own copy of json. What you change in a module, such as a setting, a registry or a mock, does not exist in the others."
+
+[[question]]
+id = "threads-share-the-module"
+code = """
+from concurrent.futures import ThreadPoolExecutor
+
+done = []
+
+def work(number):
+    done.append(number)
+
+with ThreadPoolExecutor(3) as pool:
+    list(pool.map(work, range(4)))
+print(sorted(done))
+"""
+answer = "[0, 1, 2, 3]"
+explain = "Threads live in one interpreter and see the same list. With InterpreterPoolExecutor or ProcessPoolExecutor, the list would still be empty here."
+
+[[question]]
+id = "is-it-worth-a-pool"
+code = """
+start_pool, send_job, work, jobs, workers = 50_000, 150, 100, 1_000, 4  # microseconds
+
+one_by_one = jobs * work
+in_a_pool = start_pool + jobs * send_job + jobs * work / workers
+print(one_by_one < in_a_pool)
+"""
+answer = "True"
+explain = "100 milliseconds for the loop, 225 for the pool. Sending a job costs more than doing it. With 100 jobs of a second each, the pool would win easily."

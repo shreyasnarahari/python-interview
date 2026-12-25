@@ -1,0 +1,78 @@
+[[claim]]
+id = "stdlib.interpreters.exist"
+statement = "concurrent.interpreters and InterpreterPoolExecutor exist from 3.14 on."
+category = "stdlib"
+source = "https://docs.python.org/3/library/concurrent.interpreters.html"
+imports = ["concurrent.futures", "importlib.util"]
+probe = "[importlib.util.find_spec('concurrent.interpreters') is not None, hasattr(concurrent.futures, 'InterpreterPoolExecutor')]"
+
+[claim.expect]
+"3.12, 3.13" = [false, false]
+"3.14, 3.15, 3.14t, 3.15t" = [true, true]
+
+[[claim]]
+id = "stdlib.interpreters.memoryview-shares-memory"
+statement = "A memoryview that is sent to another interpreter shows the same memory. A list arrives as a copy, and a lock cannot be sent."
+category = "stdlib"
+source = "https://docs.python.org/3/library/concurrent.interpreters.html#sharing-objects"
+imports = ["importlib.util", "threading"]
+setup = """
+def observe():
+    if importlib.util.find_spec("concurrent.interpreters") is None:
+        return "absent"
+    from concurrent import interpreters
+    other, data, items = interpreters.create(), bytearray(b"abc"), [1]
+    try:
+        other.prepare_main(view=memoryview(data))
+        other.exec("view[0] = 90; view.release()")
+        queue = interpreters.create_queue()
+        queue.put(items)
+        other.prepare_main(queue=queue)
+        other.exec("queue.get().append(2)")
+        try:
+            queue.put(threading.Lock())
+            lock = "sent"
+        except interpreters.NotShareableError:
+            lock = "NotShareableError"
+        return [data.decode(), items, lock]
+    finally:
+        other.close()
+"""
+probe = "observe()"
+
+[claim.expect]
+"3.12, 3.13" = "absent"
+"3.14, 3.15, 3.14t, 3.15t" = ["Zbc", [1], "NotShareableError"]
+
+[[claim]]
+id = "cpython.interpreters.own-gil"
+statement = "Two interpreters compute at the same time, also on a build with a GIL."
+category = "cpython"
+source = "https://peps.python.org/pep-0684/"
+tag = "v3.15.3"
+path = "Python/pylifecycle.c"
+symbol = "own_gil"
+imports = ["importlib.util", "sys", "threading"]
+setup = """
+def both_run():
+    if importlib.util.find_spec("concurrent.interpreters") is None:
+        return "absent"
+    from concurrent import interpreters
+    other, flags = interpreters.create(), bytearray(2)
+    other.prepare_main(flags=memoryview(flags))
+    # It answers only after we have asked, and we ask from a loop that never gives up our GIL.
+    code = "while not flags[0]: pass\\nflags[1] = 1\\nflags.release()"
+    sys.setswitchinterval(1000)
+    thread = threading.Thread(target=other.exec, args=(code,))
+    thread.start()
+    flags[0] = 1
+    seen = any(flags[1] for _ in range(100_000_000))
+    thread.join()
+    other.close()
+    return seen
+"""
+probe = "both_run()"
+
+[claim.expect]
+"3.12, 3.13" = "absent"
+"3.14, 3.15, 3.14t, 3.15t" = true

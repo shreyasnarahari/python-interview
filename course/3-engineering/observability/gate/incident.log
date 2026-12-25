@@ -1,0 +1,142 @@
+00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-101", "operation": "http.request", "path": "/checkout"}
+{"time": "2026-11-27T14:02:30.402+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-101", "operation": "cart.load"}
+{"time": "2026-11-27T14:02:30.420+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-101", "operation": "cart.load", "duration_ms": 18}
+{"time": "2026-11-27T14:02:30.421+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-101", "operation": "stock.reserve"}
+{"time": "2026-11-27T14:02:30.449+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-101", "operation": "stock.reserve", "duration_ms": 29}
+{"time": "2026-11-27T14:02:30.450+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-101", "operation": "payment.charge"}
+{"time": "2026-11-27T14:02:30.750+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-101", "operation": "payment.charge", "duration_ms": 299}
+{"time": "2026-11-27T14:02:30.780+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-101", "operation": "http.request", "status": 200, "duration_ms": 380}
+{"time": "2026-11-27T14:02:33.100+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "job-6", "operation": "prices.import", "articles": 312}
+{"time": "2026-11-27T14:02:33.947+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-102", "operation": "http.request", "path": "/checkout"}
+{"time": "2026-11-27T14:02:33.949+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-102", "operation": "cart.load"}
+{"time": "2026-11-27T14:02:33.957+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-102", "operation": "cart.load", "duration_ms": 8}
+{"time": "2026-11-27T14:02:33.958+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-102", "operation": "stock.reserve"}
+{"time": "2026-11-27T14:02:33.972+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-102", "operation": "stock.reserve", "duration_ms": 13}
+{"time": "2026-11-27T14:02:33.973+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-102", "operation": "payment.charge"}
+{"time": "2026-11-27T14:02:34.123+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-102", "operation": "payment.charge", "duration_ms": 150}
+{"time": "2026-11-27T14:02:34.153+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-102", "operation": "http.request", "status": 200, "duration_ms": 206}
+{"time": "2026-11-27T14:02:35.753+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-103", "operation": "http.request", "path": "/checkout"}
+{"time": "2026-11-27T14:02:35.755+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-103", "operation": "cart.load"}
+{"time": "2026-11-27T14:02:35.769+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-103", "operation": "cart.load", "duration_ms": 13}
+{"time": "2026-11-27T14:02:35.770+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-103", "operation": "stock.reserve"}
+{"time": "2026-11-27T14:02:35.792+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-103", "operation": "stock.reserve", "duration_ms": 23}
+{"time": "2026-11-27T14:02:35.793+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-103", "operation": "payment.charge"}
+{"time": "2026-11-27T14:02:35.989+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-103", "operation": "payment.charge", "duration_ms": 196}
+{"time": "2026-11-27T14:02:36.009+00:00", "level": "ERROR", "logger": "shop.mail", "event": "mail could not be sent, will be repeated by the mail job", "trace_id": "r-103", "operation": "mail.send", "error_type": "ConnectionError"}
+{"time": "2026-11-27T14:02:36.019+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-103", "operation": "http.request", "status": 200, "duration_ms": 266}
+{"time": "2026-11-27T14:02:39.408+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-104", "operation": "http.request", "path": "/checkout"}
+{"time": "2026-11-27T14:02:39.410+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-104", "operation": "cart.load"}
+{"time": "2026-11-27T14:02:39.428+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-104", "operation": "cart.load", "duration_ms": 19}
+{"time": "2026-11-27T14:02:39.429+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-104", "operation": "stock.reserve"}
+{"time": "2026-11-27T14:02:39.444+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-104", "operation": "stock.reserve", "duration_ms": 15}
+{"time": "2026-11-27T14:02:39.445+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-104", "operation": "payment.charge"}
+{"time": "2026-11-27T14:02:39.494+00:00", "level": "WARNING", "logger": "shop.payment", "event": "card service answered slowly, trying again", "trace_id": "r-104", "operation": "payment.charge", "attempt": 1}
+{"time": "2026-11-27T14:02:40.602+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-104", "operation": "payment.charge", "duration_ms": 1157}
+{"time": "2026-11-27T14:02:40.632+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-104", "operation": "http.request", "status": 200, "duration_ms": 1225}
+{"time": "2026-11-27T14:02:42.800+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "job-6", "operation": "prices.import", "duration_ms": 9700, "articles": 312}
+{"time": "2026-11-27T14:02:43.509+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-105", "operation": "http.request", "path": "/checkout"}
+{"time": "2026-11-27T14:02:43.511+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-105", "operation": "cart.load"}
+{"time": "2026-11-27T14:02:43.519+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-105", "operation": "cart.load", "duration_ms": 7}
+{"time": "2026-11-27T14:02:43.520+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-105", "operation": "stock.reserve"}
+{"time": "2026-11-27T14:02:43.534+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-105", "operation": "stock.reserve", "duration_ms": 14}
+{"time": "2026-11-27T14:02:43.535+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-105", "operation": "payment.charge"}
+{"time": "2026-11-27T14:02:43.726+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-105", "operation": "payment.charge", "duration_ms": 191}
+{"time": "2026-11-27T14:02:43.756+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-105", "operation": "http.request", "status": 200, "duration_ms": 246}
+{"time": "2026-11-27T14:02:47.688+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-106", "operation": "http.request", "path": "/checkout"}
+{"time": "2026-11-27T14:02:47.690+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-106", "operation": "cart.load"}
+{"time": "2026-11-27T14:02:47.701+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-106", "operation": "cart.load", "duration_ms": 11}
+{"time": "2026-11-27T14:02:47.702+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-106", "operation": "stock.reserve"}
+{"time": "2026-11-27T14:02:47.721+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-106", "operation": "stock.reserve", "duration_ms": 19}
+{"time": "2026-11-27T14:02:47.722+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-106", "operation": "payment.charge"}
+{"time": "2026-11-27T14:02:48.014+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-106", "operation": "payment.charge", "duration_ms": 292}
+{"time": "2026-11-27T14:02:48.044+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-106", "operation": "http.request", "status": 200, "duration_ms": 356}
+{"time": "2026-11-27T14:02:49.321+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-107", "operation": "http.request", "path": "/checkout"}
+{"time": "2026-11-27T14:02:49.323+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-107", "operation": "cart.load"}
+{"time": "2026-11-27T14:02:49.329+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-107", "operation": "cart.load", "duration_ms": 7}
+{"time": "2026-11-27T14:02:49.330+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-107", "operation": "stock.reserve"}
+{"time": "2026-11-27T14:02:49.350+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-107", "operation": "stock.reserve", "duration_ms": 19}
+{"time": "2026-11-27T14:02:49.351+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-107", "operation": "payment.charge"}
+{"time": "2026-11-27T14:02:49.640+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-107", "operation": "payment.charge", "duration_ms": 290}
+{"time": "2026-11-27T14:02:49.670+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-107", "operation": "http.request", "status": 200, "duration_ms": 350}
+{"time": "2026-11-27T14:02:51.000+00:00", "level": "INFO", "logger": "db.pool", "event": "pool statistics", "size": 10, "in_use": 2}
+{"time": "2026-11-27T14:02:53.397+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-108", "operation": "http.request", "path": "/checkout"}
+{"time": "2026-11-27T14:02:53.399+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-108", "operation": "cart.load"}
+{"time": "2026-11-27T14:02:53.418+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-108", "operation": "cart.load", "duration_ms": 19}
+{"time": "2026-11-27T14:02:53.419+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-108", "operation": "stock.reserve"}
+{"time": "2026-11-27T14:02:53.449+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-108", "operation": "stock.reserve", "duration_ms": 30}
+{"time": "2026-11-27T14:02:53.450+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-108", "operation": "payment.charge"}
+{"time": "2026-11-27T14:02:53.726+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-108", "operation": "payment.charge", "duration_ms": 276}
+{"time": "2026-11-27T14:02:53.746+00:00", "level": "ERROR", "logger": "shop.mail", "event": "mail could not be sent, will be repeated by the mail job", "trace_id": "r-108", "operation": "mail.send", "error_type": "ConnectionError"}
+{"time": "2026-11-27T14:02:53.756+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-108", "operation": "http.request", "status": 200, "duration_ms": 359}
+{"time": "2026-11-27T14:02:57.418+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-109", "operation": "http.request", "path": "/checkout"}
+{"time": "2026-11-27T14:02:57.420+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-109", "operation": "cart.load"}
+{"time": "2026-11-27T14:02:57.432+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-109", "operation": "cart.load", "duration_ms": 13}
+{"time": "2026-11-27T14:02:57.433+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-109", "operation": "stock.reserve"}
+{"time": "2026-11-27T14:02:57.449+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-109", "operation": "stock.reserve", "duration_ms": 16}
+{"time": "2026-11-27T14:02:57.450+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-109", "operation": "payment.charge"}
+{"time": "2026-11-27T14:02:57.722+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-109", "operation": "payment.charge", "duration_ms": 272}
+{"time": "2026-11-27T14:02:57.752+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-109", "operation": "http.request", "status": 200, "duration_ms": 335}
+{"time": "2026-11-27T14:02:58.400+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "job-7", "operation": "stock.recount", "articles": 48211}
+{"time": "2026-11-27T14:03:00.263+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-110", "operation": "http.request", "path": "/checkout"}
+{"time": "2026-11-27T14:03:00.265+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-110", "operation": "cart.load"}
+{"time": "2026-11-27T14:03:00.285+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-110", "operation": "cart.load", "duration_ms": 20}
+{"time": "2026-11-27T14:03:00.286+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-110", "operation": "stock.reserve"}
+{"time": "2026-11-27T14:03:03.712+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-111", "operation": "http.request", "path": "/checkout"}
+{"time": "2026-11-27T14:03:03.714+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-111", "operation": "cart.load"}
+{"time": "2026-11-27T14:03:03.727+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-111", "operation": "cart.load", "duration_ms": 13}
+{"time": "2026-11-27T14:03:03.728+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-111", "operation": "stock.reserve"}
+{"time": "2026-11-27T14:03:07.867+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-112", "operation": "http.request", "path": "/checkout"}
+{"time": "2026-11-27T14:03:07.869+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-112", "operation": "cart.load"}
+{"time": "2026-11-27T14:03:07.881+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-112", "operation": "cart.load", "duration_ms": 12}
+{"time": "2026-11-27T14:03:07.882+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-112", "operation": "stock.reserve"}
+{"time": "2026-11-27T14:03:09.769+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-113", "operation": "http.request", "path": "/checkout"}
+{"time": "2026-11-27T14:03:09.771+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-113", "operation": "cart.load"}
+{"time": "2026-11-27T14:03:09.791+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-113", "operation": "cart.load", "duration_ms": 20}
+{"time": "2026-11-27T14:03:09.792+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-113", "operation": "stock.reserve"}
+{"time": "2026-11-27T14:03:10.400+00:00", "level": "WARNING", "logger": "db.pool", "event": "a connection holds locks for a long time", "connection": 3, "held_ms": 11800, "table": "stock"}
+{"time": "2026-11-27T14:03:10.800+00:00", "level": "WARNING", "logger": "db.pool", "event": "connections are waiting for a lock", "waiting": 2, "table": "stock"}
+{"time": "2026-11-27T14:03:13.221+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-114", "operation": "http.request", "path": "/checkout"}
+{"time": "2026-11-27T14:03:13.223+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-114", "operation": "cart.load"}
+{"time": "2026-11-27T14:03:13.229+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-114", "operation": "cart.load", "duration_ms": 6}
+{"time": "2026-11-27T14:03:13.230+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-114", "operation": "stock.reserve"}
+{"time": "2026-11-27T14:03:16.915+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-115", "operation": "http.request", "path": "/checkout"}
+{"time": "2026-11-27T14:03:16.917+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-115", "operation": "cart.load"}
+{"time": "2026-11-27T14:03:16.934+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-115", "operation": "cart.load", "duration_ms": 17}
+{"time": "2026-11-27T14:03:16.935+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-115", "operation": "stock.reserve"}
+{"time": "2026-11-27T14:03:19.289+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-116", "operation": "http.request", "path": "/checkout"}
+{"time": "2026-11-27T14:03:19.291+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-116", "operation": "cart.load"}
+{"time": "2026-11-27T14:03:19.307+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-116", "operation": "cart.load", "duration_ms": 16}
+{"time": "2026-11-27T14:03:19.308+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-116", "operation": "stock.reserve"}
+{"time": "2026-11-27T14:03:20.400+00:00", "level": "WARNING", "logger": "db.pool", "event": "a connection holds locks for a long time", "connection": 3, "held_ms": 21800, "table": "stock"}
+{"time": "2026-11-27T14:03:20.800+00:00", "level": "WARNING", "logger": "db.pool", "event": "connections are waiting for a lock", "waiting": 5, "table": "stock"}
+{"time": "2026-11-27T14:03:21.000+00:00", "level": "INFO", "logger": "db.pool", "event": "pool statistics", "size": 10, "in_use": 8}
+{"time": "2026-11-27T14:03:21.572+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-117", "operation": "http.request", "path": "/checkout"}
+{"time": "2026-11-27T14:03:21.574+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-117", "operation": "cart.load"}
+{"time": "2026-11-27T14:03:21.580+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-117", "operation": "cart.load", "duration_ms": 6}
+{"time": "2026-11-27T14:03:21.581+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-117", "operation": "stock.reserve"}
+{"time": "2026-11-27T14:03:23.336+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-118", "operation": "http.request", "path": "/checkout"}
+{"time": "2026-11-27T14:03:23.338+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-118", "operation": "cart.load"}
+{"time": "2026-11-27T14:03:23.357+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-118", "operation": "cart.load", "duration_ms": 19}
+{"time": "2026-11-27T14:03:23.358+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-118", "operation": "stock.reserve"}
+{"time": "2026-11-27T14:03:26.478+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-119", "operation": "http.request", "path": "/checkout"}
+{"time": "2026-11-27T14:03:26.480+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-119", "operation": "cart.load"}
+{"time": "2026-11-27T14:03:26.492+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-119", "operation": "cart.load", "duration_ms": 12}
+{"time": "2026-11-27T14:03:26.493+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-119", "operation": "stock.reserve"}
+{"time": "2026-11-27T14:03:30.263+00:00", "level": "ERROR", "logger": "shop.http", "event": "request timed out", "trace_id": "r-110", "operation": "http.request", "error_type": "TimeoutError"}
+{"time": "2026-11-27T14:03:30.264+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-110", "operation": "http.request", "status": 504, "duration_ms": 30001}
+{"time": "2026-11-27T14:03:30.400+00:00", "level": "WARNING", "logger": "db.pool", "event": "a connection holds locks for a long time", "connection": 3, "held_ms": 31800, "table": "stock"}
+{"time": "2026-11-27T14:03:30.421+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-120", "operation": "http.request", "path": "/checkout"}
+{"time": "2026-11-27T14:03:30.423+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-120", "operation": "cart.load"}
+{"time": "2026-11-27T14:03:30.431+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-120", "operation": "cart.load", "duration_ms": 8}
+{"time": "2026-11-27T14:03:30.432+00:00", "level": "INFO", "logger": "shop.operations", "event": "started", "trace_id": "r-120", "operation": "stock.reserve"}
+{"time": "2026-11-27T14:03:30.800+00:00", "level": "WARNING", "logger": "db.pool", "event": "connections are waiting for a lock", "waiting": 8, "table": "stock"}
+{"time": "2026-11-27T14:03:33.712+00:00", "level": "ERROR", "logger": "shop.http", "event": "request timed out", "trace_id": "r-111", "operation": "http.request", "error_type": "TimeoutError"}
+{"time": "2026-11-27T14:03:33.713+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-111", "operation": "http.request", "status": 504, "duration_ms": 30001}
+{"time": "2026-11-27T14:03:37.867+00:00", "level": "ERROR", "logger": "shop.http", "event": "request timed out", "trace_id": "r-112", "operation": "http.request", "error_type": "TimeoutError"}
+{"time": "2026-11-27T14:03:37.868+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-112", "operation": "http.request", "status": 504, "duration_ms": 30001}
+{"time": "2026-11-27T14:03:39.769+00:00", "level": "ERROR", "logger": "shop.http", "event": "request timed out", "trace_id": "r-113", "operation": "http.request", "error_type": "TimeoutError"}
+{"time": "2026-11-27T14:03:39.770+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-113", "operation": "http.request", "status": 504, "duration_ms": 30001}
+{"time": "2026-11-27T14:03:40.400+00:00", "level": "WARNING", "logger": "db.pool", "event": "a connection holds locks for a long time", "connection": 3, "held_ms": 41800, "table": "stock"}
+{"time": "2026-11-27T14:03:40.800+00:00", "level": "WARNING", "logger": "db.pool", "event": "connections are waiting for a lock", "waiting": 9, "table": "stock"}
+{"time": "2026-11-27T14:03:43.221+00:00", "level": "ERROR", "logger": "shop.http", "event": "request timed out", "trace_id": "r-114", "operation": "http.request", "error_type": "TimeoutError"}
+{"time": "2026-11-27T14:03:43.222+00:00", "level": "INFO", "logger": "shop.operations", "event": "finished", "trace_id": "r-114", "operation": "http.request", "status": 504, "duration_ms": 30001}

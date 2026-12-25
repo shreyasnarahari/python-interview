@@ -1,0 +1,92 @@
+[[question]]
+id = "is-the-gil-on"
+code = """
+import sys
+
+print(getattr(sys, "_is_gil_enabled", lambda: "nobody can tell")())
+"""
+explain = "The function exists from 3.13 on. It reports the state now, not what the build could do. On a free-threaded build it can return True after an import."
+
+[question.answer]
+"3.12" = "nobody can tell"
+"3.13, 3.14, 3.15" = "True"
+"3.14t, 3.15t" = "False"
+
+[[question]]
+id = "created-twice"
+code = """
+import threading
+
+both_have_checked = threading.Barrier(2)
+created = []
+cache = {}
+
+def get(name):
+    if name not in cache:
+        both_have_checked.wait()
+        created.append(name)
+        cache[name] = object()
+    return cache[name]
+
+threads = [threading.Thread(target=get, args=("db",)) for _ in range(2)]
+for thread in threads:
+    thread.start()
+for thread in threads:
+    thread.join()
+print(len(created), len(cache))
+"""
+answer = "2 1"
+explain = "Both threads found the name missing. The second object replaced the first one, so the cache looks fine, but somebody may still use the object that is no longer in it. The build makes no difference."
+
+[[question]]
+id = "context-of-a-pool"
+code = """
+from concurrent.futures import ThreadPoolExecutor
+from contextvars import ContextVar
+
+request = ContextVar("request", default="none")
+seen = []
+pool = None
+for name in ("first", "second"):
+    request.set(name)
+    if pool is None:
+        pool = ThreadPoolExecutor(1)
+    seen.append(pool.submit(request.get).result())
+print(seen)
+"""
+explain = "The worker thread is started by the first submit(). On a free-threaded build it copies the context of that moment and keeps it. On other builds it starts with an empty context. Neither is what the second request needs."
+
+[question.answer]
+"3.12, 3.13, 3.14, 3.15" = "['none', 'none']"
+"3.14t, 3.15t" = "['first', 'first']"
+
+[[question]]
+id = "adding-while-looping"
+code = """
+uses = {"a": 1, "b": 2}
+try:
+    for name in uses:
+        uses[name + "!"] = 0
+except Exception as error:
+    print(type(error).__name__, len(uses))
+"""
+answer = "RuntimeError 3"
+explain = "The dict notices that its size changed during the loop. Another thread that adds a key has the same effect, but only when the timing is right. Loop over a copy that was made under a lock."
+
+[[question]]
+id = "threads-with-their-own-data"
+code = """
+from concurrent.futures import ThreadPoolExecutor
+
+def count(numbers):
+    total = 0
+    for number in numbers:
+        total += number
+    return total
+
+parts = [range(0, 50), range(50, 100)]
+with ThreadPoolExecutor(2) as pool:
+    print(sum(pool.map(count, parts)))
+"""
+answer = "4950"
+explain = "This is right on every build and needs no lock. Each thread has its own total and its own iterator, and only the main thread combines the results."

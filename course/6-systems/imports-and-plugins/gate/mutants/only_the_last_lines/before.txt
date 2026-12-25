@@ -1,0 +1,9 @@
+# CPython 3.15.3, uv build with Clang, Linux x86-64 (WSL2), 25 December 2026
+import time:       173 |        173 |   _locale
+import time:      1095 |       1268 | locale
+import time:      1021 |       1021 | textwrap
+import time:       103 |        103 |         _ast
+import time:       397 |        500 |       ast
+import time:       607 |       1106 |     annotationlib
+import time:       449 |       1555 |   dataclasses
+import time:     24180 |      25735 | _colorize

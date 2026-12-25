@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPERIMENTS = sorted((ROOT / "curriculum").glob("*/*/experiments/*.py"))
+EXPERIMENTS = sorted((ROOT / "course").glob("**/experiments/*.py"))
 
 
 @pytest.mark.parametrize("path", EXPERIMENTS, ids=lambda path: path.parent.parent.name)

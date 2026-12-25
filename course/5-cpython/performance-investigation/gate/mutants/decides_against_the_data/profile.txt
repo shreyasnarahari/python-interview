@@ -1,0 +1,42 @@
+         1829029 function calls (1349029 primitive calls) in 0.749 seconds
+
+   Ordered by: internal time
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+460000/20000    0.155    0.000    0.423    0.000 copy.py:110(deepcopy)
+60000/20000    0.125    0.000    0.386    0.000 copy.py:197(_deepcopy_dict)
+   100000    0.049    0.000    0.072    0.000 copy.py:226(_keep_alive)
+    20000    0.033    0.000    0.033    0.000 encoder.py:207(iterencode)
+   320000    0.031    0.000    0.031    0.000 {built-in method builtins.id}
+    40000    0.027    0.000    0.042    0.000 copy.py:171(_deepcopy_list)
+    20000    0.026    0.000    0.026    0.000 decoder.py:364(raw_decode)
+        1    0.026    0.026    0.664    0.664 program.py:42(summarize)
+    20000    0.025    0.000    0.074    0.000 decoder.py:353(decode)
+        1    0.025    0.025    0.634    0.634 program.py:31(read)
+   162040    0.020    0.000    0.020    0.000 {method 'append' of 'list' objects}
+        1    0.019    0.019    0.084    0.084 experiments.py:25(day)
+    20000    0.019    0.000    0.019    0.000 {method 'sub' of 're.Pattern' objects}
+    20000    0.017    0.000    0.057    0.000 encoder.py:185(encode)
+   126980    0.017    0.000    0.017    0.000 {method 'get' of 'dict' objects}
+    20000    0.015    0.000    0.067    0.000 program.py:19(clean)
+    20000    0.015    0.000    0.094    0.000 __init__.py:313(loads)
+    40000    0.014    0.000    0.014    0.000 {method 'match' of 're.Pattern' objects}
+    20000    0.013    0.000    0.444    0.000 program.py:24(complete)
+    80000    0.011    0.000    0.011    0.000 {built-in method builtins.isinstance}
+    20000    0.011    0.000    0.015    0.000 __init__.py:332(_compile)
+    20000    0.011    0.000    0.045    0.000 __init__.py:185(sub)
+    60000    0.008    0.000    0.008    0.000 {method 'items' of 'dict' objects}
+    20000    0.008    0.000    0.008    0.000 {method 'update' of 'dict' objects}
+    20000    0.006    0.000    0.063    0.000 __init__.py:184(dumps)
+    40000    0.005    0.000    0.005    0.000 {method 'end' of 're.Match' objects}
+    20000    0.004    0.000    0.004    0.000 {method 'lower' of 'str' objects}
+    20000    0.003    0.000    0.003    0.000 {method 'strip' of 'str' objects}
+    20000    0.003    0.000    0.003    0.000 {method 'startswith' of 'str' objects}
+    20001    0.003    0.000    0.003    0.000 {built-in method builtins.len}
+    20000    0.002    0.000    0.002    0.000 {method 'join' of 'str' objects}
+        1    0.000    0.000    0.749    0.749 <string>:1(<module>)
+        1    0.000    0.000    0.749    0.749 {built-in method builtins.exec}
+        1    0.000    0.000    0.000    0.000 {method 'disable' of '_lsprof.Profiler' objects}
+        2    0.000    0.000    0.000    0.000 {built-in method builtins.sorted}
+
+

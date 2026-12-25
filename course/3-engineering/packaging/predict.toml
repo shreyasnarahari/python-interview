@@ -1,0 +1,64 @@
+[[question]]
+id = "where-open-looks"
+code = """
+import os
+import tempfile
+from pathlib import Path
+
+with tempfile.TemporaryDirectory() as home, tempfile.TemporaryDirectory() as elsewhere:
+    os.chdir(home)
+    Path("words.txt").write_text("found")
+    code = "open('words.txt').read()"
+    first = eval(code)
+    os.chdir(elsewhere)
+    try:
+        second = eval(code)
+    except FileNotFoundError:
+        second = "missing"
+    os.chdir("/")
+print(first, second)
+"""
+answer = "found missing"
+explain = "A relative path starts at the current folder of the process, not at the file that contains the code. The user of a command can be in any folder."
+
+[[question]]
+id = "code-at-the-top-level"
+code = """
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+with tempfile.TemporaryDirectory() as folder:
+    Path(folder, "tool.py").write_text("import sys\\nprint(len(sys.argv))\\ndef main(): ...")
+    command = [sys.executable, "-c", "import tool", "a", "b"]
+    print(subprocess.run(command, cwd=folder, capture_output=True, text=True).stdout.strip())
+"""
+answer = "3"
+explain = "The import ran the print() at the top level of the module, with the arguments of a program that has nothing to do with it. Only main() should do something."
+
+[[question]]
+id = "exit-code-of-a-command"
+code = """
+import subprocess
+import sys
+
+def exit_code(returned):
+    code = f"import sys; main = lambda: {returned!r}; sys.exit(main())"
+    return subprocess.run([sys.executable, "-c", code], stderr=subprocess.DEVNULL).returncode
+
+print(exit_code(None), exit_code(0), exit_code(3), exit_code("no such file"))
+"""
+answer = "0 0 3 1"
+explain = "The generated command does sys.exit(main()). None means success, a number is the exit code, and a text is printed to stderr with exit code 1."
+
+[[question]]
+id = "a-version-is-not-a-number"
+code = """
+from packaging.version import Version
+
+versions = ["1.10", "1.9", "2.0rc1", "2.0"]
+print(max(versions), max(versions, key=Version), sorted(versions, key=Version)[0])
+"""
+answer = "2.0rc1 2.0 1.9"
+explain = "As texts, 1.10 comes before 1.9, and 2.0rc1 after 2.0. As versions, 10 is greater than 9, and a release candidate comes before its release. Never compare version numbers as texts."

@@ -1,0 +1,79 @@
+question = "Which way of masking makes serve() clearly faster, and is it worth native code that we would have to publish?"
+
+[profile]
+file = "profile.txt"
+command = "python experiments.py profile <folder of workload.py> <folder of the module>"
+date = 2026-12-25T10:49:14+05:30
+finding = """
+mask_slowly() and its generator take 0.065 of 0.076 seconds. Everything else, mostly JSON, takes about
+0.01. The profiler counts 200,000 steps of the generator, so the real share is lower, but still the
+largest by far. A perfect mask would leave about a fifth of the time or less.
+"""
+
+[[hypothesis]]
+id = "integers"
+statement = "If the bytes are combined as one large integer, nearly the whole time for masking goes, because the loop then runs in C inside the interpreter."
+baseline = "slow"
+candidate = "python"
+measurement = "integers.json"
+verdict = "confirmed"
+
+[[hypothesis]]
+id = "translate"
+statement = "If every fourth byte goes through bytes.translate(), it is faster than the integers, because there is only one pass over the data and no conversion."
+baseline = "python"
+candidate = "translate"
+measurement = "translate.json"
+verdict = "rejected"
+
+[[hypothesis]]
+id = "ctypes"
+statement = "If ctypes calls a C loop, it is faster than the integers, because one pass over the data replaces several."
+baseline = "python"
+candidate = "ctypes"
+measurement = "ctypes.json"
+verdict = "rejected"
+
+[[hypothesis]]
+id = "extension"
+statement = "If an extension module runs the same C loop, it is faster than the integers, because it also gets rid of the price for each call."
+baseline = "python"
+candidate = "c"
+measurement = "extension.json"
+verdict = "confirmed"
+
+[decision]
+smallest_effect = 0.10
+change = "integers"
+because = """
+It takes 81 % off the time of the program, with five lines of Python. The extension takes another 23 %
+off what is left, which is 0.7 ms for 400 messages. translate() is far slower, because it builds four
+tables for each message. ctypes loses with short messages, and most of ours are short.
+"""
+
+[costs.python]
+per_call_ns = 414.0
+per_byte_ns = 3.682
+
+[costs.ctypes]
+per_call_ns = 1183.0
+per_byte_ns = 1.172
+
+[costs.c]
+per_call_ns = 67.0
+per_byte_ns = 0.716
+
+[wheels]
+python = 1    # py3-none-any
+ctypes = 3    # py3-none-<platform>: the library does not know Python, but the platform
+c = 18        # six builds of Python on three platforms
+c_stable = 9  # abi3 for 3.12 to 3.15, cp314t, and abi3t for free-threaded 3.15, on three platforms
+
+[recommendation]
+use = "ctypes"
+because = """
+The extension is the fastest for every size, but after the change to integers it would save two
+microseconds per message. For that we would build nine wheels for each release, test them on three
+platforms, and keep somebody who can read C. The Python version is one wheel for everybody, and it also
+runs on versions that do not exist yet. If most messages had 100 kB, we would decide differently.
+"""

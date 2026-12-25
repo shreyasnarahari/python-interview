@@ -1,0 +1,78 @@
+[[question]]
+id = "late-binding"
+code = """
+fs = [lambda: i for i in range(3)]
+print([f() for f in fs])
+"""
+answer = "[2, 2, 2]"
+explain = "All three functions read the same cell, after the loop has finished."
+
+[[question]]
+id = "changing-and-binding"
+code = """
+def update(row, rows):
+    row = row + ["x"]
+    rows += [row]
+
+first, everything = ["a"], []
+update(first, everything)
+print(first, everything)
+"""
+answer = "['a'] [['a', 'x']]"
+explain = "row + [...] makes a new list and binds the local name to it, so first stays as it was. += changes the list everything itself, which the caller sees."
+
+[[question]]
+id = "a-default-remembers"
+code = """
+def add(item, basket=[]):
+    basket.append(item)
+    return basket
+
+print(add("a"), add("b", []), add("c"))
+"""
+answer = "['a', 'c'] ['b'] ['a', 'c']"
+explain = "The first and the third call use the same default list, which was created once when def ran. By the time print shows it, it contains both items, and it is shown twice."
+
+[[question]]
+id = "a-shallow-grid"
+code = """
+row = [0, 0]
+grid = [row] * 2
+grid[0][1] = 5
+other = [list(row) for row in grid]
+other[0][0] = 7
+print(grid, other)
+"""
+answer = "[[0, 5], [0, 5]] [[7, 5], [0, 5]]"
+explain = "[row] * 2 repeats the reference, so both rows are one list. The comprehension makes a new list for each row, and from then on they are separate."
+
+[[question]]
+id = "assignment-makes-it-local"
+code = """
+total = 10
+
+def add(value):
+    try:
+        total = total + value
+    except UnboundLocalError:
+        return "error"
+    return total
+
+print(add(5), total)
+"""
+answer = "error 10"
+explain = "The assignment makes total a local name in the whole function. Reading it before it has a value is an error. Python decides that when it compiles the function, not line by line."
+
+[[question]]
+id = "one-object-in-two-places"
+code = """
+import copy
+
+shared = ["x"]
+data = {"a": shared, "b": shared}
+clone = copy.deepcopy(data)
+clone["a"].append("y")
+print(clone["b"], data["b"])
+"""
+answer = "['x', 'y'] ['x']"
+explain = "deepcopy() keeps the structure: one list in two places becomes one new list in two places. The copy is separate from the original, but its two parts are not separate from each other."

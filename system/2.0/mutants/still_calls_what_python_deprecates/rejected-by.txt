@@ -1,0 +1,1 @@
+# rejected by: test_the_newest_python_does_not_complain

@@ -1,0 +1,15 @@
+# Changes
+
+## 1.2.0
+
+- New: plugins change events. Packages declare them in the entry point group `streamforge.plugins`.
+- New: `Plugin`, `load_plugin`, `discover`, `transform` and `transform_async`, with `Discovery`, `PluginError` and `TransformError`.
+- New: the option `--plugin` of `streamforge summary`, and the command `streamforge plugins`.
+
+## 1.1.0
+
+- New: `Pipeline` fetches events by key, several at a time, with retries. `Transport`, `TransientError`, `FetchError` and `PipelineError` belong to it.
+
+## 1.0.0
+
+- The first release: `read_events`, `parse_event`, `summarize`, and the command `streamforge summary`.

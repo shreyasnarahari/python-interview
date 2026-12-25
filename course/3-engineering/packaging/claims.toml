@@ -1,0 +1,26 @@
+[[claim]]
+id = "cpython.abi.free-threaded-tag"
+statement = "The ABI tag of a free-threaded build has a t after the version, such as cpython-314t."
+category = "cpython"
+source = "https://docs.python.org/3/howto/free-threading-extensions.html"
+tag = "v3.15.3"
+path = "configure.ac"
+symbol = "ABI_THREAD"
+platform = "linux"
+imports = ["sysconfig"]
+probe = "sysconfig.get_config_var('SOABI').split('-')[1].endswith('t')"
+
+[claim.expect]
+"3.12, 3.13, 3.14, 3.15" = false
+"3.14t, 3.15t" = true
+
+[[claim]]
+id = "stdlib.distutils.removed"
+statement = "distutils is not part of the standard library from 3.12."
+category = "historical"
+source = "https://docs.python.org/3/whatsnew/3.12.html#distutils"
+imports = ["sys"]
+probe = "'distutils' in sys.stdlib_module_names"
+
+[claim.expect]
+"3.12, 3.13, 3.14, 3.15, 3.14t, 3.15t" = false

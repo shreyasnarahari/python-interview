@@ -1,0 +1,36 @@
+[[claim]]
+id = "stdlib.warnings.deprecated"
+statement = "The decorator warnings.deprecated exists from 3.13 on."
+category = "stdlib"
+source = "https://docs.python.org/3/library/warnings.html#warnings.deprecated"
+imports = ["warnings"]
+probe = "hasattr(warnings, 'deprecated')"
+
+[claim.expect]
+"3.12" = false
+"3.13, 3.14, 3.15, 3.14t, 3.15t" = true
+
+[[claim]]
+id = "stdlib.warnings.shown-in-main"
+statement = "Without options, a DeprecationWarning is shown only if it points into the module __main__."
+category = "stdlib"
+source = "https://docs.python.org/3/library/warnings.html#default-warning-filter"
+imports = ["pathlib", "subprocess", "sys", "tempfile"]
+setup = """
+folder = tempfile.TemporaryDirectory()
+write = lambda name, text: pathlib.Path(folder.name, name).write_text(text)
+write("library.py", '''
+import warnings
+def old():
+    warnings.warn("old", DeprecationWarning, stacklevel=2)
+''')
+write("client.py", "import library\\nlibrary.old()\\n")
+
+def shown(code):
+    command = [sys.executable, "-c", code]
+    return bool(subprocess.run(command, cwd=folder.name, capture_output=True, text=True).stderr)
+"""
+probe = "[shown('import library; library.old()'), shown('import client')]"
+
+[claim.expect]
+"3.12, 3.13, 3.14, 3.15, 3.14t, 3.15t" = [true, false]

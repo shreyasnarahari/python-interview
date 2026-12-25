@@ -1,0 +1,145 @@
+[[question]]
+id = "two-names"
+unit = "names-and-calls"
+code = """
+a = [1, 2]
+b = a
+b = b + [3]
+a.append(4)
+print(a, b)
+"""
+answer = "[1, 2, 4] [1, 2, 3]"
+explain = "b + [3] makes a new list, and b becomes its name. After that, the two names have nothing to do with each other."
+
+[[question]]
+id = "a-loop-of-functions"
+unit = "names-and-calls"
+code = """
+steps = {}
+for name in ("load", "save"):
+    steps[name] = lambda: name
+print(steps["load"]())
+"""
+answer = "save"
+explain = "Both functions look up the same variable when they run. At that time, the loop has ended and name is 'save'."
+
+[[question]]
+id = "a-copy-of-settings"
+unit = "names-and-calls"
+code = """
+base = {"size": 1, "tags": ["x"]}
+mine = {**base, "size": 2}
+mine["tags"] += ["y"]
+print(base)
+"""
+answer = "{'size': 1, 'tags': ['x', 'y']}"
+explain = "The new dict has its own entry for size, but the list under tags is the same object in both. += changes this list."
+
+[[question]]
+id = "keys-of-a-set"
+unit = "equality-and-hashing"
+code = """
+print(len({1, 1.0, "1", True, (1,), frozenset({1})}))
+"""
+answer = "4"
+explain = "1, 1.0 and True are equal and count once. The text, the tuple and the frozenset are different from them and from each other."
+
+[[question]]
+id = "a-changed-key"
+unit = "equality-and-hashing"
+code = """
+class Item:
+    def __init__(self, name):
+        self.name = name
+
+    def __eq__(self, other):
+        return self.name == other.name
+
+    def __hash__(self):
+        return len(self.name)
+
+item = Item("a")
+box = {item}
+item.name = "abc"
+print(item in box, len(box))
+"""
+answer = "False 1"
+explain = "The set filed the item under the hash 1. Now its hash is 3, and the set looks in another place. The item is still in there, but cannot be found."
+
+[[question]]
+id = "a-second-look"
+unit = "iteration"
+code = """
+words = map(str.upper, ["a", "b"])
+print(list(words), list(words))
+"""
+answer = "['A', 'B'] []"
+explain = "map() returns an iterator. The first list() uses it up, and the second one finds nothing left."
+
+[[question]]
+id = "how-far-it-reads"
+unit = "iteration"
+code = """
+def numbers():
+    for number in (1, 2, 3):
+        print(number, end=" ")
+        yield number
+
+print("found", next(n for n in numbers() if n > 1))
+"""
+answer = "1 2 found 2"
+explain = "next() asks for items until one fits. The generator stops there, so 3 is never produced."
+
+[[question]]
+id = "a-loop-that-ends-early"
+unit = "iteration"
+code = """
+state = "open"
+
+def rows():
+    global state
+    try:
+        yield 1
+        yield 2
+    finally:
+        state = "closed"
+
+stream = rows()
+for row in stream:
+    break
+print(state)
+"""
+answer = "open"
+explain = "break does not close the generator. It is paused inside of try, and its cleanup has to wait until somebody calls close()."
+
+[[question]]
+id = "return-in-finally"
+unit = "errors-and-resources"
+code = """
+import warnings
+warnings.simplefilter("ignore")
+exec('''
+def read(text):
+    try:
+        return int(text)
+    finally:
+        return 0
+''')
+print(read("7"), read("x"))
+"""
+answer = "0 0"
+explain = "The return in finally replaces the result 7, and it also throws away the ValueError for 'x'."
+
+[[question]]
+id = "which-except"
+unit = "errors-and-resources"
+code = """
+try:
+    open("/no/such/file")
+except (ValueError, OSError):
+    print("first")
+except FileNotFoundError:
+    print("second")
+"""
+answer = "first"
+explain = "The first clause that fits counts. A FileNotFoundError is an OSError, so the special clause below is never reached."

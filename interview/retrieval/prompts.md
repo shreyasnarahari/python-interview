@@ -4,15 +4,17 @@ Work closed-book and write a prediction before executing anything. Each exercise
 
 ## R1 — Closure cells in a registry
 
-**Competency:** [Stage 1 / Functions, scope, and annotations](../../curriculum/01-language-semantics/03-functions-scope-annotations/README.md)
+**Competency:** [Stage 1 / Names and calls](../../course/1-semantics/names-and-calls/)
 
 A callback registry is built in a loop:
 
 ```python illustrative
 callbacks = []
 for divisor in (2, 3, 5):
+
     def remainder(value: int, /) -> int:
         return value % divisor
+
     callbacks.append(remainder)
 
 result = [callback(11) for callback in callbacks]
@@ -26,15 +28,17 @@ result = [callback(11) for callback in callbacks]
 
 ## R2 — A frozen dataclass that still cannot be a key
 
-**Competency:** [Stage 1 / Data structures, equality, and hashing](../../curriculum/01-language-semantics/04-data-structures-equality-hashing/README.md); [Stage 2 / Protocols, generics, and dataclasses](../../curriculum/02-pythonic-design/04-protocols-generics-dataclasses/README.md)
+**Competency:** [Stage 1 / Equality and hashing](../../course/1-semantics/equality-and-hashing/); [Stage 3 / Typing](../../course/3-engineering/typing/)
 
 ```python illustrative
 from dataclasses import dataclass
+
 
 @dataclass(frozen=True)
 class Rule:
     name: str
     tags: list[str]
+
 
 rule = Rule("retry", ["network", "io"])
 weights = {rule: 10}
@@ -48,15 +52,17 @@ weights = {rule: 10}
 
 ## R3 — Generator exhaustion is not the only cleanup path
 
-**Competency:** [Stage 2 / Iterators, generators, and streaming](../../curriculum/02-pythonic-design/01-iterators-generators-streaming/README.md); [Stage 2 / Exceptions and context managers](../../curriculum/02-pythonic-design/02-exceptions-context-managers/README.md)
+**Competency:** [Stage 1 / Iteration](../../course/1-semantics/iteration/); [Stage 1 / Errors and resources](../../course/1-semantics/errors-and-resources/)
 
 ```python illustrative
 from pathlib import Path
 from collections.abc import Iterator
 
+
 def read_lines(path: Path) -> Iterator[str]:
     with path.open(encoding="utf-8") as stream:
         yield from stream
+
 
 reader = read_lines(path)
 first = next(reader)
@@ -70,19 +76,22 @@ first = next(reader)
 
 ## R4 — Preserve a callable's public signature
 
-**Competency:** [Stage 3 / Advanced static typing](../../curriculum/03-engineering/03-advanced-static-typing/README.md)
+**Competency:** [Stage 3 / Typing](../../course/3-engineering/typing/)
 
 This decorator is intended to be transparent to both callers and a strict type checker:
 
 ```python illustrative
 from functools import wraps
 
+
 def log_calls(func):
     @wraps(func)
     def wrapper(*args, **kwargs):
         print(f"calling {func.__name__}")
         return func(*args, **kwargs)
+
     return wrapper
+
 
 @log_calls
 def scale(value: int, /, *, factor: int = 2) -> int:
@@ -97,11 +106,12 @@ def scale(value: int, /, *, factor: int = 2) -> int:
 
 ## R5 — TaskGroup failure and cancellation semantics
 
-**Competency:** [Stage 4 / Asyncio task lifetimes](../../curriculum/04-concurrency-and-async/03-asyncio-task-lifetimes/README.md); [Stage 4 / Cancellation, backpressure, and context](../../curriculum/04-concurrency-and-async/04-cancellation-backpressure-context/README.md)
+**Competency:** [Stage 4 / Asyncio lifetimes](../../course/4-concurrency/asyncio-lifetimes/); [Stage 4 / Cancellation under load](../../course/4-concurrency/cancellation-under-load/)
 
 ```python illustrative
 import asyncio
 from collections.abc import Awaitable, Callable
+
 
 async def run_all(jobs: list[Callable[[], Awaitable[str]]]) -> None:
     async with asyncio.TaskGroup() as group:

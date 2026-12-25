@@ -1,0 +1,144 @@
+[[question]]
+id = "a-cancelled-child-is-no-failure"
+code = """
+import asyncio
+
+async def child():
+    raise asyncio.CancelledError
+
+async def main():
+    async with asyncio.TaskGroup() as group:
+        group.create_task(child())
+    print("the group ended normally")
+
+try:
+    asyncio.run(main())
+except BaseException as error:
+    print(type(error).__name__)
+"""
+answer = "the group ended normally"
+explain = "A TaskGroup reports failures, and a cancelled child is not one. If a library cancels something your worker waits for, the worker disappears without a trace."
+
+[[question]]
+id = "inside-and-outside-a-timeout"
+code = """
+import asyncio
+
+seen = []
+
+async def main():
+    try:
+        async with asyncio.timeout(0.01):
+            try:
+                await asyncio.sleep(1)
+            except BaseException as error:
+                seen.append(type(error).__name__)
+                raise
+    except BaseException as error:
+        seen.append(type(error).__name__)
+
+asyncio.run(main())
+print(seen)
+"""
+answer = "['CancelledError', 'TimeoutError']"
+explain = "timeout() cancels the task. Inside the block you see that cancellation. At the end of the block, timeout() recognizes its own request and turns it into TimeoutError."
+
+[[question]]
+id = "swallowed-cancellation"
+code = """
+import asyncio
+
+async def worker():
+    try:
+        await asyncio.sleep(60)
+    except asyncio.CancelledError:
+        pass
+    return "done"
+
+async def main():
+    task = asyncio.create_task(worker())
+    await asyncio.sleep(0)
+    print(task.cancel(), end=" ")
+    print(await task, task.cancelled())
+
+asyncio.run(main())
+"""
+answer = "True done False"
+explain = "cancel() returns True because the request was delivered. The worker ignored it, so the task ended normally. Whoever asked for the cancellation cannot tell."
+
+[[question]]
+id = "leaving-an-async-loop"
+code = """
+import asyncio
+
+log = []
+
+async def numbers():
+    try:
+        yield 1
+        yield 2
+    finally:
+        log.append("closed")
+
+async def main():
+    stream = numbers()
+    async for number in stream:
+        break
+    log.append("after the loop")
+    await stream.aclose()
+
+asyncio.run(main())
+print(log)
+"""
+answer = "['after the loop', 'closed']"
+explain = "break leaves the loop, not the generator. The generator stays paused at its yield until somebody closes it."
+
+[[question]]
+id = "context-of-a-child"
+code = """
+import asyncio
+from contextvars import ContextVar
+
+user = ContextVar("user", default="nobody")
+
+async def child():
+    before = user.get()
+    user.set("child")
+    return before
+
+async def main():
+    user.set("parent")
+    print(await asyncio.create_task(child()), user.get(), end=" ")
+    print(await child(), user.get())
+
+asyncio.run(main())
+"""
+answer = "parent parent parent child"
+explain = "A task works on a copy of the context, so its change stays inside. Awaiting the coroutine directly runs it in the current task, and then the change is visible afterwards."
+
+[[question]]
+id = "a-full-queue"
+code = """
+import asyncio
+
+log = []
+
+async def produce(queue):
+    for number in range(3):
+        await queue.put(number)
+        log.append(f"put {number}")
+
+async def main():
+    queue = asyncio.Queue(maxsize=1)
+    task = asyncio.create_task(produce(queue))
+    await asyncio.sleep(0.01)
+    log.append("wake up")
+    for _ in range(3):
+        await queue.get()
+    await task
+
+asyncio.run(main())
+print(log[:2])
+"""
+answer = "['put 0', 'wake up']"
+explain = "The queue has room for one item, so the second put() waits until the consumer takes the first item. That wait is the backpressure."

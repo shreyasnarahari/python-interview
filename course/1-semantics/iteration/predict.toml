@@ -1,0 +1,75 @@
+[[question]]
+id = "nothing-happens-yet"
+code = """
+log = []
+
+def numbers(limit):
+    log.append("start")
+    if limit < 0:
+        raise ValueError
+    yield from range(limit)
+
+stream = numbers(-1)
+log.append("created")
+try:
+    next(stream)
+except ValueError:
+    log.append("error")
+print(log)
+"""
+answer = "['created', 'start', 'error']"
+explain = "Calling the function only creates the generator. Its code, including the check, runs at the first next()."
+
+[[question]]
+id = "used-up"
+code = """
+squares = (n * n for n in range(4))
+print(4 in squares, sum(squares), 1 in squares)
+"""
+answer = "True 9 False"
+explain = "The test for 4 read 0, 1 and 4. The sum got what was left, which is 9. After that, the generator is empty. A generator expression can be used once."
+
+[[question]]
+id = "groups-need-order"
+code = """
+from itertools import groupby
+
+words = ["ant", "bee", "ape"]
+print({key: list(group) for key, group in groupby(words, key=lambda word: word[0])})
+"""
+answer = "{'a': ['ape'], 'b': ['bee']}"
+explain = "groupby() starts a new group whenever the key changes, so there are two groups with the key a. The dict keeps the second one. Sort by the key first."
+
+[[question]]
+id = "zip-takes-one-too-many"
+code = """
+letters = iter("abcd")
+print(list(zip(range(2), letters)), next(letters), end=" ")
+letters = iter("abcd")
+print(list(zip(letters, range(2))), next(letters))
+"""
+answer = "[(0, 'a'), (1, 'b')] c [('a', 0), ('b', 1)] d"
+explain = "zip() asks its inputs from left to right. In the second case, it had already taken c when range(2) turned out to be empty. That c is lost."
+
+[[question]]
+id = "a-late-close"
+code = """
+log = []
+
+def stream():
+    try:
+        yield 1
+        yield 2
+    finally:
+        log.append("cleanup")
+
+numbers = stream()
+for number in numbers:
+    log.append(number)
+    break
+log.append("after")
+numbers.close()
+print(log)
+"""
+answer = "[1, 'after', 'cleanup']"
+explain = "break leaves the loop and nothing else. The generator is paused at the first yield, inside of try. Its cleanup runs when close() is called."

@@ -1,0 +1,128 @@
+[[question]]
+id = "calling-is-not-running"
+code = """
+import asyncio
+
+log = []
+
+async def work():
+    log.append("work")
+
+async def main():
+    coroutine = work()
+    log.append("main")
+    await coroutine
+
+asyncio.run(main())
+print(log)
+"""
+answer = "['main', 'work']"
+explain = "Calling work() only creates a coroutine object. Its body runs when it is awaited."
+
+[[question]]
+id = "when-a-task-starts"
+code = """
+import asyncio
+
+log = []
+
+async def work():
+    log.append("work")
+
+async def main():
+    task = asyncio.create_task(work())
+    log.append("main")
+    await asyncio.sleep(0)
+    log.append("after sleep")
+    await task
+
+asyncio.run(main())
+print(log)
+"""
+answer = "['main', 'work', 'after sleep']"
+explain = "create_task() only schedules the task. It runs when main() first gives control back to the loop, and sleep(0) does exactly that."
+
+[[question]]
+id = "cancel-is-a-request"
+code = """
+import asyncio
+
+async def main():
+    task = asyncio.create_task(asyncio.sleep(60))
+    await asyncio.sleep(0)
+    task.cancel()
+    before = task.cancelled()
+    await asyncio.wait([task])
+    print(before, task.cancelled())
+
+asyncio.run(main())
+"""
+answer = "False True"
+explain = "cancel() arranges for CancelledError to be raised inside the task later. The task is cancelled only after it has run once more and let the error through."
+
+[[question]]
+id = "gather-after-a-failure"
+code = """
+import asyncio
+
+log = []
+
+async def slow():
+    await asyncio.sleep(0.02)
+    log.append("slow finished")
+
+async def broken():
+    raise ValueError
+
+async def main():
+    try:
+        await asyncio.gather(slow(), broken())
+    except ValueError:
+        log.append("caught")
+    await asyncio.sleep(0.05)
+
+asyncio.run(main())
+print(log)
+"""
+answer = "['caught', 'slow finished']"
+explain = "gather() passes on the first failure at once, but it does not cancel the others. slow() went on without an owner. In a TaskGroup it would have been cancelled."
+
+[[question]]
+id = "wait-does-not-raise"
+code = """
+import asyncio
+
+async def broken():
+    raise ValueError
+
+async def main():
+    task = asyncio.create_task(broken())
+    done, pending = await asyncio.wait([task])
+    print(len(done), len(pending), type(task.exception()).__name__)
+
+asyncio.run(main())
+"""
+answer = "1 0 ValueError"
+explain = "asyncio.wait() only reports which tasks have ended. A failed task counts as done, and its error stays inside it until somebody asks."
+
+[[question]]
+id = "group-inside-out"
+code = """
+import asyncio
+
+async def broken():
+    raise KeyError("x")
+
+async def main():
+    try:
+        async with asyncio.TaskGroup() as group:
+            group.create_task(broken())
+    except KeyError:
+        print("KeyError")
+    except Exception as error:
+        print(type(error).__name__)
+
+asyncio.run(main())
+"""
+answer = "ExceptionGroup"
+explain = "A TaskGroup always wraps failures of its children, even a single one. Use except* KeyError to handle the KeyError inside."

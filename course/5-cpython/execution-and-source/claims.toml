@@ -1,0 +1,110 @@
+[[claim]]
+id = "cpython.bytecode.return-local"
+statement = "The instruction that reads a local variable just to return it changed its name in 3.14."
+category = "cpython"
+source = "https://docs.python.org/3/library/dis.html"
+tag = "v3.15.3"
+path = "Python/bytecodes.c"
+symbol = "LOAD_FAST_BORROW"
+imports = ["dis"]
+probe = "[item.opname for item in dis.get_instructions(lambda x: x)][1]"
+
+[claim.expect]
+"3.12, 3.13" = "LOAD_FAST"
+"3.14, 3.15, 3.14t, 3.15t" = "LOAD_FAST_BORROW"
+
+[[claim]]
+id = "cpython.specialization.add"
+statement = "After a few calls with two integers, left + right runs BINARY_OP_ADD_INT instead of BINARY_OP."
+category = "cpython"
+source = "https://peps.python.org/pep-0659/"
+tag = "v3.15.3"
+path = "Python/specialize.c"
+symbol = "_Py_Specialize_BinaryOp"
+imports = ["dis"]
+setup = """
+def names(calls):
+    scope = {}
+    exec("def add(left, right): return left + right", scope)
+    for _ in range(calls):
+        scope["add"](1, 2)
+    found = dis.get_instructions(scope["add"], adaptive=True)
+    return [item.opname for item in found if item.opname.startswith("BINARY_OP")]
+"""
+probe = "names(0) + names(1000)"
+
+[claim.expect]
+"3.12, 3.13, 3.14, 3.15, 3.14t, 3.15t" = ["BINARY_OP", "BINARY_OP_ADD_INT"]
+
+[[claim]]
+id = "cpython.frames.write-through"
+statement = "From 3.13, a write to frame.f_locals of a function changes the local variable itself."
+category = "language"
+source = "https://peps.python.org/pep-0667/"
+imports = ["sys"]
+setup = """
+def change():
+    number = 1
+    sys._getframe().f_locals["number"] = 2
+    return number
+"""
+probe = "change()"
+
+[claim.expect]
+"3.12" = 1
+"3.13, 3.14, 3.15, 3.14t, 3.15t" = 2
+
+[[claim]]
+id = "cpython.monitoring.events-outlive-the-id"
+statement = "free_tool_id() does not switch off events that were set for a single code object."
+category = "cpython"
+source = "https://docs.python.org/3/library/sys.monitoring.html#sys.monitoring.free_tool_id"
+tag = "v3.15.3"
+path = "Python/instrumentation.c"
+symbol = "monitoring_free_tool_id_impl"
+imports = ["sys"]
+setup = """
+def watched():
+    pass
+
+monitoring = sys.monitoring
+monitoring.use_tool_id(3, "first")
+monitoring.set_local_events(3, watched.__code__, monitoring.events.LINE)
+monitoring.free_tool_id(3)
+monitoring.use_tool_id(3, "second")
+"""
+probe = "monitoring.get_local_events(3, watched.__code__) == monitoring.events.LINE"
+
+[claim.expect]
+"3.12, 3.13, 3.14, 3.15, 3.14t, 3.15t" = true
+
+[[claim]]
+id = "cpython.monitoring.places-not-lines"
+statement = "One line can have several places that report a LINE event, and DISABLE switches off only one of them."
+category = "cpython"
+source = "https://docs.python.org/3/library/sys.monitoring.html#disabling-events"
+tag = "v3.15.3"
+path = "Python/instrumentation.c"
+symbol = "_Py_call_instrumentation_line"
+imports = ["sys"]
+setup = """
+def loop():
+    for _ in range(5):
+        pass
+
+monitoring, seen = sys.monitoring, []
+monitoring.use_tool_id(3, "probe")
+
+def on_line(code, line):
+    seen.append(line - code.co_firstlineno)
+    return monitoring.DISABLE
+
+monitoring.register_callback(3, monitoring.events.LINE, on_line)
+monitoring.set_local_events(3, loop.__code__, monitoring.events.LINE)
+loop()
+loop()
+"""
+probe = "seen"
+
+[claim.expect]
+"3.12, 3.13, 3.14, 3.15, 3.14t, 3.15t" = [1, 2, 1]

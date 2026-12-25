@@ -1,0 +1,29 @@
+[[claim]]
+id = "functools.cached-property.no-lock"
+statement = "From 3.12, functools.cached_property has no lock, so two threads can compute the value at the same time."
+category = "stdlib"
+source = "https://docs.python.org/3/library/functools.html#functools.cached_property"
+imports = ["functools", "threading"]
+setup = """
+def number_of_computations():
+    both_inside = threading.Barrier(2)
+    computed = []
+
+    class Report:
+        @functools.cached_property
+        def rows(self):
+            both_inside.wait(timeout=2)  # passes only if two threads are here together
+            computed.append(1)
+
+    report = Report()
+    threads = [threading.Thread(target=lambda: report.rows) for _ in range(2)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    return len(computed)
+"""
+probe = "number_of_computations()"
+
+[claim.expect]
+"3.12, 3.13, 3.14, 3.15, 3.14t, 3.15t" = 2

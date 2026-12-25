@@ -1,0 +1,93 @@
+[[claim]]
+id = "cpython.gc.threshold"
+statement = "The collector of the normal build looks at new objects after 700 of them on 3.12, and after 2,000 from 3.13 on."
+category = "cpython"
+source = "https://docs.python.org/3/library/gc.html#gc.set_threshold"
+tag = "v3.15.3"
+path = "Python/gc.c"
+symbol = "gc_select_generation"
+imports = ["gc"]
+probe = "gc.get_threshold()"
+
+[claim.expect]
+"3.12" = [700, 10, 10]
+"3.13, 3.14, 3.15, 3.14t, 3.15t" = [2000, 10, 10]
+
+[[claim]]
+id = "cpython.gc.generations"
+statement = "On the normal build, a cycle that has survived a full collection is freed only by another full one. The free-threaded build has no generations and looks at everything each time."
+category = "cpython"
+source = "https://docs.python.org/3/library/gc.html#gc.collect"
+tag = "v3.15.3"
+path = "InternalDocs/garbage_collector.md"
+symbol = "non-generational"
+imports = ["gc", "weakref"]
+setup = """
+class Node:
+    pass
+
+gc.disable()
+node = Node()
+node.me = node
+seen = weakref.ref(node)
+gc.collect()
+del node
+freed = []
+for generation in (0, 1, 2):
+    gc.collect(generation)
+    freed.append(seen() is None)
+"""
+probe = "freed"
+
+[claim.expect]
+"3.12, 3.13, 3.14, 3.15" = [false, false, true]
+"3.14t, 3.15t" = [true, true, true]
+
+[[claim]]
+id = "cpython.refcount.borrowed"
+statement = "From 3.14, passing a local variable to a function need not count as another reference."
+category = "cpython"
+source = "https://docs.python.org/3/library/sys.html#sys.getrefcount"
+tag = "v3.15.3"
+path = "Python/bytecodes.c"
+symbol = "LOAD_FAST_BORROW"
+imports = ["sys"]
+setup = """
+def count():
+    item = object()
+    return sys.getrefcount(item)
+"""
+probe = "count()"
+
+[claim.expect]
+"3.12, 3.13" = 2
+"3.14, 3.15, 3.14t, 3.15t" = 1
+
+[[claim]]
+id = "cpython.refcount.immortal"
+statement = "The reference count of None never changes, however many references there are."
+category = "cpython"
+source = "https://peps.python.org/pep-0683/"
+tag = "v3.15.3"
+path = "Include/refcount.h"
+symbol = "_Py_IsImmortal"
+imports = ["sys"]
+setup = """
+before = sys.getrefcount(None)
+many = [None] * 1000
+"""
+probe = "sys.getrefcount(None) - before"
+
+[claim.expect]
+"3.12, 3.13, 3.14, 3.15, 3.14t, 3.15t" = 0
+
+[[claim]]
+id = "cpython.gc.incremental"
+statement = "3.14.0 to 3.14.4 had an incremental collector, whose third threshold is 0. 3.14.5 went back to the one of 3.13."
+category = "historical"
+source = "https://docs.python.org/3.14/library/gc.html#gc.set_threshold"
+imports = ["gc"]
+probe = "gc.get_threshold()[2]"
+
+[claim.expect]
+"3.12, 3.13, 3.14, 3.15, 3.14t, 3.15t" = 10

@@ -1,0 +1,65 @@
+[[question]]
+id = "one-key-or-three"
+code = """
+votes = {1: "int"}
+votes[1.0] = "float"
+votes[True] = "bool"
+print(votes, len({0, False, 0.0, "0"}))
+"""
+answer = "{1: 'bool'} 2"
+explain = "1, 1.0 and True are equal and have the same hash, so they are one key. The first key stays, and only the value is replaced."
+
+[[question]]
+id = "frozen-is-not-deep"
+code = """
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Rule:
+    name: str
+    tags: list
+
+rule = Rule("a", [])
+rule.tags.append("x")
+try:
+    print({rule: 1})
+except TypeError:
+    print("no key,", rule.tags)
+"""
+answer = "no key, ['x']"
+explain = "frozen=True prevents binding rule.tags to something else. The list itself can still change, and it has no hash, so the rule has none either."
+
+[[question]]
+id = "equal-without-a-hash"
+code = """
+class Tag:
+    def __init__(self, name):
+        self.name = name
+
+    def __eq__(self, other):
+        return self.name == other.name
+
+print(Tag("a") == Tag("a"), Tag("a") in [Tag("a")], Tag.__hash__)
+"""
+answer = "True True None"
+explain = "Defining __eq__ sets __hash__ to None. A list only needs ==, so searching there works. A set would raise TypeError."
+
+[[question]]
+id = "nan-in-containers"
+code = """
+nan = float("nan")
+print(nan == nan, nan in [nan], len({nan, nan}), len({nan, float("nan")}))
+"""
+answer = "False True 1 2"
+explain = "Containers ask 'is it the same object?' before they ask 'is it equal?'. So one nan object is found again, but two of them are different elements."
+
+[[question]]
+id = "ties-in-a-counter"
+code = """
+from collections import Counter
+
+counts = Counter("bbaacc")
+print([letter for letter, _ in counts.most_common(2)], sorted(counts, key=counts.get)[:2])
+"""
+answer = "['b', 'a'] ['b', 'a']"
+explain = "All counts are equal, and both functions keep the order of appearance for equal keys. If you want the alphabet to decide, the letter has to be a part of the key."

@@ -4,9 +4,9 @@ Review the designs as they exist; do not rewrite the prompt into an easier probl
 
 ## DR1 — Where should NDJSON resource ownership live?
 
-**Competency:** [Stage 2 / Iterators, generators, and streaming](../../curriculum/02-pythonic-design/01-iterators-generators-streaming/README.md); [Stage 2 / Exceptions and context managers](../../curriculum/02-pythonic-design/02-exceptions-context-managers/README.md)
+**Competency:** [Stage 1 / Iteration](../../course/1-semantics/iteration/); [Stage 1 / Errors and resources](../../course/1-semantics/errors-and-resources/)
 
-**Project connection:** review after [Project 1](../../projects/01-streaming-cli/README.md) and its mastery gate.
+**Connection:** review after [streamforge 1.0](../../system/1.0/brief.md).
 
 A library must parse newline-delimited JSON lazily, include 1-based line numbers in errors, and let callers stop early. Two APIs are proposed:
 
@@ -46,9 +46,9 @@ Review both for (1) a CLI reading one named file and (2) a server adapter receiv
 
 ## DR2 — Throughput versus bounded asynchronous execution
 
-**Competency:** [Stage 4 / Asyncio task lifetimes](../../curriculum/04-concurrency-and-async/03-asyncio-task-lifetimes/README.md); [Stage 4 / Cancellation, backpressure, and context](../../curriculum/04-concurrency-and-async/04-cancellation-backpressure-context/README.md)
+**Competency:** [Stage 4 / Asyncio lifetimes](../../course/4-concurrency/asyncio-lifetimes/); [Stage 4 / Cancellation under load](../../course/4-concurrency/cancellation-under-load/)
 
-**Project connection:** review after [Project 2](../../projects/02-resilient-async-pipeline/README.md), including its cancellation and queue-saturation gates.
+**Connection:** review after [streamforge 1.1](../../system/1.1/brief.md), including its cancellation and queue-saturation gates.
 
 Both functions consume the same potentially large asynchronous source. `process` may fail, and output must optionally be retrieved in input order:
 
@@ -91,7 +91,7 @@ Compare peak task/buffer memory, source backpressure, completion order, ordinary
 
 ## DR3 — Static event types are not runtime validation
 
-**Competency:** [Stage 3 / Advanced static typing](../../curriculum/03-engineering/03-advanced-static-typing/README.md); [Stage 2 / Protocols, generics, and dataclasses](../../curriculum/02-pythonic-design/04-protocols-generics-dataclasses/README.md)
+**Competency:** [Stage 3 / Typing](../../course/3-engineering/typing/)
 
 An external event has required `id: str` and `attempt: int` fields. `bool` is not a valid attempt, unknown fields must survive for a downstream plugin, and malformed input needs field-specific errors. Consider these representations:
 

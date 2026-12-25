@@ -1,0 +1,75 @@
+# What was changed from shelf 1.4 to 1.5. Applying all changes to shelf_old.py gives the new
+# version. The contract can also apply them one at a time.
+
+[[change]]
+id = "error-class"
+note = "get() raises the new class NoteNotFound, a subclass of KeyError"
+old = ["class Entry(NamedTuple):", "            raise KeyError(name)"]
+new = ['''class NoteNotFound(KeyError):
+    """There is no note with this name."""
+
+
+class Entry(NamedTuple):''', "            raise NoteNotFound(name)"]
+
+[[change]]
+id = "entry-date"
+note = "Entry has a third field, changed, with a default value"
+old = ["    text: str\n\n\nclass Backend"]
+new = ["    text: str\n    changed: int = 0\n\n\nclass Backend"]
+
+[[change]]
+id = "backend-close"
+note = "Backend has a new method close(), and Memory implements it"
+old = ["    def save(self, notes: dict[str, str]) -> None: ...", "        self._saved = dict(notes)"]
+new = ['''    def save(self, notes: dict[str, str]) -> None: ...
+
+    @abstractmethod
+    def close(self) -> None: ...''', '''        self._saved = dict(notes)
+
+    def close(self) -> None:
+        self._saved = {}''']
+
+[[change]]
+id = "overwrite"
+note = "put() has a new keyword argument overwrite, which is True by default"
+old = ["def put(self, name: str, text: str) -> None:", "        self._notes[name] = text\n"]
+new = ["def put(self, name: str, text: str, *, overwrite: bool = True) -> None:", '''        if name in self._notes and not overwrite:
+            raise ValueError(f"there is a note {name!r} already")
+        self._notes[name] = text
+''']
+
+[[change]]
+id = "empty-name"
+note = "put() raises TypeError for an empty name, because the argument is wrong"
+old = ['            raise ValueError("a note needs a name")']
+new = ['            raise TypeError("a note needs a name")']
+
+[[change]]
+id = "names-iterator"
+note = "names() returns an iterator, which saves memory"
+old = ["    def names(self) -> list[str]:", "        return list(self._notes)"]
+new = ["    def names(self) -> Iterator[str]:", "        return iter(list(self._notes))"]
+
+[[change]]
+id = "find-keyword"
+note = "limit of find() can only be given by name, which is easier to read"
+old = ["def find(self, word: str, limit: int = 10)"]
+new = ["def find(self, word: str, *, limit: int = 10)"]
+
+[[change]]
+id = "find-case"
+note = "find() does not care about upper and lower case any more, as many have asked for"
+old = ["if word in text]"]
+new = ["if word.lower() in text.lower()]"]
+
+[[change]]
+id = "iteration-order"
+note = "iteration gives the notes sorted by name"
+old = ["for name, text in self._notes.items()])"]
+new = ["for name, text in sorted(self._notes.items())])"]
+
+[[change]]
+id = "repr"
+note = "repr() of a shelf has another form"
+old = ['return f"<Shelf with {len(self._notes)} notes>"']
+new = ['return f"Shelf({sorted(self._notes)})"']

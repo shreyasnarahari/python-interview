@@ -1,0 +1,34 @@
+# Where the answers are. tools/check_sources.py compares this with the real files.
+
+[[source]]
+question = "attribute"
+tag = "v3.15.3"
+path = "Objects/object.c"
+symbol = "_PyObject_GenericGetAttrWithDict"
+first = 1893
+last = 2013
+quotes = ["PyDescr_IsData(descr)"]
+
+[[source]]
+question = "unpacking"
+tag = "v3.15.3"
+path = "Python/specialize.c"
+symbol = "_Py_Specialize_UnpackSequence"
+first = 2604
+last = 2635
+quotes = [
+  "PyTuple_CheckExact(seq)",
+  "PyTuple_GET_SIZE(seq) == 2",
+  "PyList_CheckExact(seq)",
+  "specialize(instr, UNPACK_SEQUENCE_",
+  "unspecialize(instr)",
+]
+
+[[source]]
+question = "sorting"
+tag = "v3.15.3"
+path = "Objects/listobject.c"
+symbol = "list_sort_impl"
+first = 2966
+last = 3228
+quotes = ["Py_SET_SIZE(self, 0)", "FT_ATOMIC_STORE_PTR_RELEASE(self->ob_item, NULL)"]

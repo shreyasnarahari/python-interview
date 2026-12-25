@@ -1,0 +1,20 @@
+from collections import Counter
+from functools import cache
+from pathlib import Path
+
+
+@cache
+def _stopwords() -> frozenset[str]:
+    text = Path("stopwords.txt").read_text(encoding="utf-8")
+    return frozenset(text.split())
+
+
+def _words(text: str) -> list[str]:
+    stripped = (word.strip(".,;:!?\"'()") for word in text.lower().split())
+    return [word for word in stripped if word]
+
+
+def top_words(text: str, limit: int = 10) -> list[tuple[str, int]]:
+    """Return the most frequent words with their counts, without very common words."""
+    counts = Counter(word for word in _words(text) if word not in _stopwords())
+    return sorted(counts.items(), key=lambda item: (-item[1], item[0]))[:limit]

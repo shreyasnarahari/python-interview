@@ -1,0 +1,131 @@
+[[claim]]
+id = "cpython.extension.gil-by-default"
+statement = "A free-threaded build switches the GIL on when it imports an extension module that does not declare that it can do without."
+category = "cpython"
+source = "https://docs.python.org/3/howto/free-threading-extensions.html"
+tag = "v3.15.3"
+path = "Python/import.c"
+symbol = "_PyImport_EnableGILAndWarn"
+platform = "linux"
+imports = ["pathlib", "subprocess", "sys", "sysconfig", "tempfile"]
+setup = """
+SOURCE = '''
+#include <Python.h>
+static PyModuleDef_Slot slots[] = {
+#if PY_VERSION_HEX >= 0x030d0000 && defined(DECLARED)
+    {Py_mod_gil, Py_MOD_GIL_NOT_USED},
+#endif
+    {0, NULL}};
+static struct PyModuleDef definition = {
+    PyModuleDef_HEAD_INIT, .m_name = "small", .m_slots = slots};
+PyMODINIT_FUNC PyInit_small(void) { return PyModuleDef_Init(&definition); }
+'''
+CODE = "import sys, small; print(getattr(sys, '_is_gil_enabled', lambda: True)())"
+
+def gil_after_import(*options):
+    with tempfile.TemporaryDirectory() as folder:
+        source = pathlib.Path(folder, "small.c")
+        source.write_text(SOURCE)
+        target = source.with_name("small" + sysconfig.get_config_var("EXT_SUFFIX"))
+        include = "-I" + sysconfig.get_path("include")
+        command = ["cc", "-shared", "-fPIC", *options, include, source, "-o", target]
+        subprocess.run(command, check=True)
+        result = subprocess.run([sys.executable, "-c", CODE], cwd=folder, capture_output=True)
+        return result.stdout.strip() == b"True", b"RuntimeWarning" in result.stderr
+"""
+probe = "[gil_after_import(), gil_after_import('-DDECLARED')]"
+
+[claim.expect]
+"3.12, 3.13, 3.14, 3.15" = [[true, false], [true, false]]
+"3.14t, 3.15t" = [[true, true], [false, false]]
+
+[[claim]]
+id = "cpython.abi3t"
+statement = "From 3.15 on, the import system looks for files with the tag abi3t."
+category = "cpython"
+source = "https://docs.python.org/3.15/howto/abi3t-migration.html"
+tag = "v3.15.3"
+path = "Python/dynload_shlib.c"
+symbol = "_PyImport_DynLoadFiletab"
+platform = "linux"
+imports = ["importlib.machinery"]
+probe = "[f'.{tag}.so' in importlib.machinery.EXTENSION_SUFFIXES for tag in ('abi3', 'abi3t')]"
+
+[claim.expect]
+"3.12, 3.13, 3.14, 3.14t" = [true, false]
+"3.15" = [true, true]
+"3.15t" = [false, true]
+
+[[claim]]
+id = "cpython.small-integers"
+statement = "Small integers exist only once: up to 256 until 3.14, and up to 1024 from 3.15 on."
+category = "cpython"
+source = "https://docs.python.org/3/c-api/long.html#c.PyLong_FromLong"
+tag = "v3.15.3"
+path = "Include/internal/pycore_runtime_structs.h"
+symbol = "_PY_NSMALLPOSINTS"
+probe = "[int(text) is int(text) for text in ('256', '257', '1024', '1025')]"
+
+[claim.expect]
+"3.12, 3.13, 3.14, 3.14t" = [true, false, false, false]
+"3.15, 3.15t" = [true, true, true, false]
+
+[[claim]]
+id = "stdlib.ctypes.releases-the-gil"
+statement = "A function from ctypes.CDLL runs without the GIL, one from ctypes.PyDLL keeps it."
+category = "stdlib"
+source = "https://docs.python.org/3/library/ctypes.html#ctypes.PyDLL"
+platform = "linux"
+imports = ["ctypes", "sys", "threading"]
+setup = """
+def others_can_run(library):
+    # With this switch interval, a thread runs only if another one gives up the GIL.
+    sys.setswitchinterval(1000)
+    ready, ran = threading.Lock(), []
+    ready.acquire()
+    def wait():
+        with ready:
+            ran.append(True)
+    thread = threading.Thread(target=wait)
+    thread.start()
+    ready.release()
+    library(None).usleep(200_000)
+    result = bool(ran)
+    thread.join()
+    return result
+"""
+probe = "[others_can_run(ctypes.CDLL), others_can_run(ctypes.PyDLL)]"
+
+[claim.expect]
+"3.12, 3.13, 3.14, 3.15" = [true, false]
+"3.14t, 3.15t" = [true, true]
+
+[[claim]]
+id = "cpython.abi.one-version"
+statement = "The name of an extension file contains the version of CPython that it was compiled for."
+category = "cpython"
+source = "https://docs.python.org/3/c-api/stable.html"
+tag = "v3.15.3"
+path = "Python/dynload_shlib.c"
+symbol = "SOABI"
+platform = "linux"
+imports = ["sys", "sysconfig"]
+probe = "f'cpython-{sys.version_info.major}{sys.version_info.minor}' in sysconfig.get_config_var('EXT_SUFFIX')"
+
+[claim.expect]
+"3.12, 3.13, 3.14, 3.15, 3.14t, 3.15t" = true
+
+[[claim]]
+id = "cpython.capi.dict-get-item-ref"
+statement = "PyDict_GetItemRef() exists from 3.13 on."
+category = "cpython"
+source = "https://docs.python.org/3/c-api/dict.html#c.PyDict_GetItemRef"
+tag = "v3.15.3"
+path = "Objects/dictobject.c"
+symbol = "PyDict_GetItemRef"
+imports = ["ctypes"]
+probe = "hasattr(ctypes.pythonapi, 'PyDict_GetItemRef')"
+
+[claim.expect]
+"3.12" = false
+"3.13, 3.14, 3.15, 3.14t, 3.15t" = true

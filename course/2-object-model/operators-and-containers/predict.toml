@@ -1,0 +1,90 @@
+[[question]]
+id = "who-is-asked"
+code = """
+class Left:
+    def __add__(self, other):
+        print("left", end=" ")
+        return NotImplemented
+
+class Right:
+    def __radd__(self, other):
+        print("right", end=" ")
+        return "sum"
+
+print(Left() + Right())
+"""
+answer = "left right sum"
+explain = "Python asks the left operand first. NotImplemented means 'ask the other one', so the right operand gets its turn."
+
+[[question]]
+id = "equality-without-an-answer"
+code = """
+class Shy:
+    def __eq__(self, other):
+        return NotImplemented
+
+one, two = Shy(), Shy()
+print(one == two, one == one, one != two)
+"""
+answer = "False True True"
+explain = "Both sides say that they do not know. Then Python compares identity, so an object is equal only to itself. == never raises TypeError for this."
+
+[[question]]
+id = "two-names-for-a-list"
+code = """
+a = [1]
+b = a
+a += [2]
+c = (1,)
+d = c
+c += (2,)
+print(b, d)
+"""
+answer = "[1, 2] (1,)"
+explain = "A list has __iadd__ and changes itself, so b sees it. A tuple has none, so c += ... makes a new tuple and binds only the name c."
+
+[[question]]
+id = "in-without-contains"
+code = """
+class Doubles:
+    def __getitem__(self, index):
+        if index == 4:
+            raise IndexError
+        return index * 2
+
+print(4 in Doubles(), 5 in Doubles(), sum(Doubles()))
+"""
+answer = "True False 12"
+explain = "Without __contains__ and __iter__, Python calls __getitem__ with 0, 1, 2 and so on until IndexError. The items are 0, 2, 4 and 6."
+
+[[question]]
+id = "a-string-is-not-a-list"
+code = """
+def kind(value):
+    match value:
+        case [first, second]:
+            return "pair"
+        case str():
+            return "text"
+        case _:
+            return "other"
+
+print(kind("ab"), kind((1, 2)), kind({1, 2}))
+"""
+answer = "text pair other"
+explain = "Sequence patterns match lists, tuples and other sequences, but never strings. A set is not a sequence, because it has no positions."
+
+[[question]]
+id = "true-times-three"
+code = """
+class Basket:
+    def __init__(self, items):
+        self.items = items
+
+    def __len__(self):
+        return len(self.items)
+
+print(bool(Basket([])), bool(Basket([0])), Basket([]) or "empty")
+"""
+answer = "False True empty"
+explain = "Without __bool__, Python uses __len__. An empty basket is false, and `or` returns its right side then. That is handy, and a trap in code such as `basket = basket or Basket(default)`."

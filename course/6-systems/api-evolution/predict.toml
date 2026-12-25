@@ -1,0 +1,118 @@
+[[question]]
+id = "a-default-is-not-enough"
+code = """
+from typing import NamedTuple
+
+class Point(NamedTuple):
+    x: int
+    y: int
+    label: str = ""
+
+try:
+    x, y = Point(1, 2)
+    print("fine")
+except ValueError as error:
+    print(type(error).__name__)
+"""
+answer = "ValueError"
+explain = "The default helps whoever creates a Point. Whoever unpacks one gets three values. Adding a field to a NamedTuple breaks clients, although nothing was removed."
+
+[[question]]
+id = "caught-by-the-old-handler"
+code = """
+class NotFound(KeyError):
+    pass
+
+class Missing(Exception):
+    pass
+
+def look_up(error):
+    try:
+        raise error
+    except KeyError:
+        return "handled"
+    except Exception:
+        return "surprise"
+
+print(look_up(NotFound()), look_up(Missing()))
+"""
+answer = "handled surprise"
+explain = "A new class is compatible if it is a subclass of the documented one. All handlers that exist go on working, and new ones can be more precise."
+
+[[question]]
+id = "where-the-warning-points"
+code = """
+import warnings
+
+def old():
+    warnings.warn("old", DeprecationWarning, stacklevel=2)
+
+def client():
+    old()
+
+with warnings.catch_warnings(record=True) as caught:
+    warnings.simplefilter("always")
+    client()
+print(caught[0].lineno)
+"""
+answer = "7"
+explain = "stacklevel=2 goes one step up, to the line that called old(). With the default, 1, the warning would point to line 4, where the user of the library can change nothing."
+
+[[question]]
+id = "one-warning-or-three"
+code = """
+import warnings
+
+def old():
+    warnings.warn("old", DeprecationWarning, stacklevel=2)
+
+with warnings.catch_warnings(record=True) as caught:
+    warnings.simplefilter("default")
+    for _ in range(3):
+        old()
+print(len(caught))
+"""
+answer = "1"
+explain = "The action 'default' shows a warning once for each place in the code. So it is fine to warn in every call: the filter of the user decides how much of it is seen."
+
+[[question]]
+id = "a-new-duty"
+code = """
+from abc import ABC, abstractmethod
+
+class Store(ABC):
+    @abstractmethod
+    def load(self): ...
+
+    @abstractmethod
+    def close(self): ...  # new in this version
+
+class MyStore(Store):  # written by a user, for the version before
+    def load(self):
+        return {}
+
+try:
+    MyStore()
+    print("fine")
+except TypeError:
+    print("TypeError")
+"""
+answer = "TypeError"
+explain = "For a class that users extend, the rule turns around: whatever you demand from it in addition breaks the code of everybody who has written one."
+
+[[question]]
+id = "the-name-of-a-parameter"
+code = """
+def scale(value, /, factor):
+    return value * factor
+
+def call(**keywords):
+    try:
+        return scale(**keywords)
+    except TypeError:
+        return "TypeError"
+
+print(scale(2, factor=3), call(value=2, factor=3))
+"""
+answer = "6 TypeError"
+explain = "Before the slash, parameters can only be given by position. So nobody can depend on the name 'value', and you may change it later."

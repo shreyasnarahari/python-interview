@@ -1,0 +1,186 @@
+[[question]]
+id = "property-and-instance"
+unit = "attribute-lookup"
+code = """
+class Door:
+    @property
+    def state(self):
+        return "from the property"
+
+door = Door()
+door.__dict__["state"] = "from the instance"
+print(door.state)
+"""
+answer = "from the property"
+explain = "A property is a data descriptor, also without a setter. Data descriptors come before the instance dictionary."
+
+[[question]]
+id = "shared-through-the-class"
+unit = "attribute-lookup"
+code = """
+class Team:
+    size = 0
+    names = []
+
+    def add(self, name):
+        self.size += 1
+        self.names.append(name)
+
+red, blue = Team(), Team()
+red.add("ada")
+print(blue.size, blue.names)
+"""
+answer = "0 ['ada']"
+explain = "self.size += 1 creates an attribute in the instance. self.names.append() changes the list in the class, which all instances share."
+
+[[question]]
+id = "order-of-the-parents"
+unit = "attribute-lookup"
+code = """
+class Base:
+    def name(self):
+        return "base"
+
+class Left(Base):
+    pass
+
+class Right(Base):
+    def name(self):
+        return "right"
+
+class Child(Left, Right):
+    pass
+
+print(Child().name())
+"""
+answer = "right"
+explain = "The search order is Child, Left, Right, Base. A base class comes after all of its subclasses, so Right wins although Left inherits from Base."
+
+[[question]]
+id = "one-descriptor-for-all"
+unit = "descriptors"
+code = """
+class Limit:
+    def __set__(self, instance, value):
+        self.value = min(value, 10)
+
+    def __get__(self, instance, owner):
+        return self.value
+
+class Tank:
+    level = Limit()
+
+a, b = Tank(), Tank()
+a.level = 3
+b.level = 50
+print(a.level, b.level)
+"""
+answer = "10 10"
+explain = "The descriptor belongs to the class and stores one value for all tanks. The value has to be stored in the instance."
+
+[[question]]
+id = "cached-once"
+unit = "descriptors"
+code = """
+from functools import cached_property
+
+class Page:
+    count = 0
+
+    @cached_property
+    def text(self):
+        Page.count += 1
+        return Page.count
+
+page = Page()
+first = page.text, page.text
+del page.text
+print(first, page.text)
+"""
+answer = "(1, 1) 2"
+explain = "The result is stored in the instance dictionary under the same name and found there. After del, the function runs again."
+
+[[question]]
+id = "nobody-knows-the-answer"
+unit = "operators-and-containers"
+code = """
+class Meters:
+    def __init__(self, n):
+        self.n = n
+
+    def __eq__(self, other):
+        return self.n == other.n if isinstance(other, Meters) else NotImplemented
+
+print(Meters(1) == Meters(1), Meters(1) == 1, Meters(1) != 1)
+"""
+answer = "True False True"
+explain = "NotImplemented means 'ask the other side'. If nobody knows, Python compares identity, so the result is False and not an error."
+
+[[question]]
+id = "a-value-in-a-pattern"
+unit = "operators-and-containers"
+code = """
+LIMIT = 10
+
+match 5:
+    case LIMIT:
+        print("limit", LIMIT)
+"""
+answer = "limit 5"
+explain = "A simple name in a pattern matches everything and is bound to it. To compare with a constant, use a dotted name or a guard."
+
+[[question]]
+id = "adding-in-place"
+unit = "operators-and-containers"
+code = """
+box = ([1], 2)
+try:
+    box[0] += [3]
+except TypeError:
+    print("error", box)
+"""
+answer = "error ([1, 3], 2)"
+explain = "+= first changed the list in place, which worked. Then it tried to store the result in the tuple, which failed. Both happened."
+
+[[question]]
+id = "when-a-class-is-registered"
+unit = "class-creation"
+code = """
+known = []
+
+class Command:
+    def __init_subclass__(cls):
+        known.append(cls.__name__)
+
+class Copy(Command):
+    pass
+
+class FastCopy(Copy):
+    pass
+
+print(known)
+"""
+answer = "['Copy', 'FastCopy']"
+explain = "The hook runs for every subclass, also for subclasses of subclasses, and not for the class that defines it."
+
+[[question]]
+id = "twice-the-same-class"
+unit = "class-creation"
+code = """
+from dataclasses import dataclass
+
+count = 0
+
+class Base:
+    def __init_subclass__(cls):
+        global count
+        count += 1
+
+@dataclass(slots=True)
+class Point(Base):
+    x: int = 0
+
+print(count)
+"""
+answer = "2"
+explain = "dataclass(slots=True) cannot add slots to a finished class, so it creates a second one. The hook runs for both."

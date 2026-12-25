@@ -1,0 +1,30 @@
+[[claim]]
+id = "pdb.attach-to-process"
+statement = "From 3.14, pdb can attach to a running process, with -p PID or pdb.attach()."
+category = "stdlib"
+source = "https://docs.python.org/3/library/pdb.html"
+imports = ["pdb", "sys"]
+probe = "[hasattr(pdb, 'attach'), hasattr(sys, 'remote_exec')]"
+
+[claim.expect]
+"3.12, 3.13" = [false, false]
+"3.14, 3.15, 3.14t, 3.15t" = [true, true]
+
+[[claim]]
+id = "mock.unknown-assertions"
+statement = "From 3.12, Mock().called_once() raises AttributeError, because it looks like a misspelled assertion."
+category = "stdlib"
+source = "https://docs.python.org/3/library/unittest.mock.html#unittest.mock.Mock"
+imports = ["unittest.mock"]
+setup = """
+def result_of(name):
+    try:
+        getattr(unittest.mock.Mock(), name)()
+    except AttributeError:
+        return "AttributeError"
+    return "accepted"
+"""
+probe = "[result_of('called_once'), result_of('is_called')]"
+
+[claim.expect]
+"3.12, 3.13, 3.14, 3.15, 3.14t, 3.15t" = ["AttributeError", "accepted"]

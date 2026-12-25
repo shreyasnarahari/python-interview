@@ -1,0 +1,41 @@
+         990017 function calls in 0.425 seconds
+
+   Ordered by: internal time
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+    30000    0.063    0.000    0.225    0.000 events.py:31(parse_event)
+    30000    0.047    0.000    0.047    0.000 encoder.py:207(iterencode)
+    30000    0.034    0.000    0.082    0.000 decoder.py:353(decode)
+    30000    0.025    0.000    0.083    0.000 encoder.py:185(encode)
+    30001    0.025    0.000    0.277    0.000 events.py:56(read_events)
+    30000    0.023    0.000    0.023    0.000 decoder.py:364(raw_decode)
+        1    0.022    0.022    0.139    0.139 experiments.py:24(day)
+   210000    0.021    0.000    0.021    0.000 {built-in method builtins.isinstance}
+    30000    0.020    0.000    0.110    0.000 __init__.py:313(loads)
+    30001    0.020    0.000    0.020    0.000 experiments.py:27(<genexpr>)
+    60000    0.014    0.000    0.014    0.000 {method 'match' of 're.Pattern' objects}
+    30000    0.013    0.000    0.013    0.000 <string>:2(__init__)
+    30000    0.012    0.000    0.023    0.000 events.py:47(_text)
+    30000    0.010    0.000    0.093    0.000 __init__.py:184(dumps)
+    30000    0.010    0.000    0.018    0.000 enum.py:701(__call__)
+    60000    0.009    0.000    0.009    0.000 {method 'get' of 'dict' objects}
+        1    0.008    0.008    0.286    0.286 summary.py:20(summarize)
+    30000    0.008    0.000    0.008    0.000 enum.py:1175(__new__)
+    30000    0.008    0.000    0.008    0.000 {method 'decode' of 'bytes' objects}
+    60000    0.007    0.000    0.007    0.000 {method 'end' of 're.Match' objects}
+    30000    0.005    0.000    0.005    0.000 {method 'encode' of 'str' objects}
+    30000    0.005    0.000    0.005    0.000 {method 'upper' of 'str' objects}
+    30000    0.005    0.000    0.005    0.000 {method 'startswith' of 'str' objects}
+    30000    0.004    0.000    0.004    0.000 {method 'strip' of 'str' objects}
+    30000    0.004    0.000    0.004    0.000 {method 'join' of 'str' objects}
+    30000    0.004    0.000    0.004    0.000 {built-in method builtins.len}
+        1    0.000    0.000    0.425    0.425 {built-in method builtins.exec}
+        1    0.000    0.000    0.000    0.000 {method 'disable' of '_lsprof.Profiler' objects}
+        1    0.000    0.000    0.425    0.425 <string>:1(<module>)
+        1    0.000    0.000    0.000    0.000 {built-in method fromkeys}
+        1    0.000    0.000    0.000    0.000 enum.py:806(__iter__)
+        6    0.000    0.000    0.000    0.000 enum.py:810(<genexpr>)
+        1    0.000    0.000    0.000    0.000 {built-in method builtins.sum}
+        1    0.000    0.000    0.000    0.000 {method 'values' of 'dict' objects}
+
+

@@ -1,0 +1,227 @@
+[[question]]
+id = "a-forced-meeting"
+unit = "threads-and-races"
+code = """
+import threading
+
+meet = threading.Barrier(2)
+stock = {"apples": 1}
+sold = []
+
+def sell(name):
+    if stock["apples"] > 0:
+        meet.wait()
+        stock["apples"] -= 1
+        sold.append(name)
+
+threads = [threading.Thread(target=sell, args=(name,)) for name in "ab"]
+for thread in threads:
+    thread.start()
+for thread in threads:
+    thread.join()
+print(len(sold), stock["apples"])
+"""
+answer = "2 -1"
+explain = "Both threads checked before either of them took the apple. The barrier only makes sure that it happens every time."
+
+[[question]]
+id = "locks-in-two-orders"
+unit = "threads-and-races"
+code = """
+import threading
+
+a, b = threading.Lock(), threading.Lock()
+both_hold_one = threading.Barrier(2)
+result = []
+
+def work(first, second):
+    with first:
+        both_hold_one.wait()
+        got_it = second.acquire(timeout=0.1)
+        result.append(got_it)
+        both_hold_one.wait()
+
+threads = [threading.Thread(target=work, args=pair) for pair in ((a, b), (b, a))]
+for thread in threads:
+    thread.start()
+for thread in threads:
+    thread.join()
+print(result)
+"""
+answer = "[False, False]"
+explain = "Each thread holds what the other one wants. Without the timeout, both would wait forever. One order for all locks prevents that."
+
+[[question]]
+id = "what-a-process-shares"
+unit = "processes"
+code = """
+import multiprocessing
+
+counter = {"n": 0}
+
+def add():
+    counter["n"] += 1
+
+fork = multiprocessing.get_context("fork")
+children = [fork.Process(target=add) for _ in range(3)]
+for child in children:
+    child.start()
+for child in children:
+    child.join()
+print(counter["n"])
+"""
+answer = "0"
+explain = "Each child changed its own copy of the memory. A result has to be sent back."
+
+[[question]]
+id = "a-worker-by-name"
+unit = "processes"
+code = """
+import pickle
+
+def outer():
+    def inner():
+        pass
+    return inner
+
+results = []
+for function in (len, outer, outer()):
+    try:
+        pickle.dumps(function)
+        results.append("ok")
+    except Exception:
+        results.append("error")
+print(results)
+"""
+answer = "['ok', 'ok', 'error']"
+explain = "Functions are sent by their name. The inner function has no name that another process could import."
+
+[[question]]
+id = "results-of-gather"
+unit = "asyncio-lifetimes"
+code = """
+import asyncio
+
+async def after(delay, name):
+    await asyncio.sleep(delay)
+    return name
+
+async def main():
+    print(await asyncio.gather(after(0.02, "slow"), after(0, "fast")))
+
+asyncio.run(main())
+"""
+answer = "['slow', 'fast']"
+explain = "gather() returns results in the order of its arguments, whichever one is ready first."
+
+[[question]]
+id = "siblings-of-a-failure"
+unit = "asyncio-lifetimes"
+code = """
+import asyncio
+
+log = []
+
+async def slow():
+    try:
+        await asyncio.sleep(1)
+        log.append("finished")
+    except asyncio.CancelledError:
+        log.append("cancelled")
+        raise
+
+async def broken():
+    raise ValueError
+
+async def main():
+    try:
+        async with asyncio.TaskGroup() as group:
+            group.create_task(slow())
+            group.create_task(broken())
+    except* ValueError:
+        log.append("handled")
+
+asyncio.run(main())
+print(log)
+"""
+answer = "['cancelled', 'handled']"
+explain = "A TaskGroup cancels the other children when one fails, and waits for them before it raises."
+
+[[question]]
+id = "a-shielded-task"
+unit = "cancellation-under-load"
+code = """
+import asyncio
+
+log = []
+
+async def save():
+    await asyncio.sleep(0.01)
+    log.append("saved")
+
+async def main():
+    try:
+        async with asyncio.timeout(0.001):
+            await asyncio.shield(save())
+    except TimeoutError:
+        log.append("timeout")
+    await asyncio.sleep(0.05)
+
+asyncio.run(main())
+print(log)
+"""
+answer = "['timeout', 'saved']"
+explain = "shield() protects the inner task from the cancellation, so it goes on alone. Only the waiting ended. Nobody would have noticed if it had failed."
+
+[[question]]
+id = "a-foreign-cancellation"
+unit = "cancellation-under-load"
+code = """
+import asyncio
+
+async def main():
+    future = asyncio.get_running_loop().create_future()
+    future.cancel()
+    try:
+        await future
+    except asyncio.CancelledError:
+        print("cancelled", asyncio.current_task().cancelling())
+
+asyncio.run(main())
+"""
+answer = "cancelled 0"
+explain = "The CancelledError came from the future. Nobody asked this task to stop, and cancelling() says so. The two cases need different reactions."
+
+[[question]]
+id = "atomic-or-not"
+unit = "free-threading"
+code = """
+import dis
+
+def add(counter):
+    counter["n"] += 1
+
+names = [i.opname for i in dis.get_instructions(add)]
+print(names.index("STORE_SUBSCR") - names.index("LOAD_FAST_BORROW" if "LOAD_FAST_BORROW" in names else "LOAD_FAST") > 1)
+"""
+answer = "True"
+explain = "The line reads the entry, adds one and stores the result, in several instructions. Another thread can run between them, with or without a GIL."
+
+[[question]]
+id = "context-of-a-new-thread"
+unit = "free-threading"
+code = """
+import threading
+from contextvars import ContextVar, copy_context
+
+user = ContextVar("user", default="-")
+user.set("ada")
+seen = []
+context = copy_context()
+thread = threading.Thread(target=context.run, args=(lambda: seen.append(user.get()),))
+thread.start()
+thread.join()
+print(seen)
+"""
+answer = "['ada']"
+explain = "The thread runs in the copy that it was given. Without that, a normal build would show '-' and a free-threaded one 'ada'."

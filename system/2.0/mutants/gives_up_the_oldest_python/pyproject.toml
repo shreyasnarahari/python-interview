@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "streamforge"
+version = "2.0.0"
+description = "Read events from lines of JSON, and count them"
+readme = "README.md"
+requires-python = ">=3.15"
+dependencies = []
+classifiers = [
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+]
+
+[project.scripts]
+streamforge = "streamforge.cli:main"
+
+[project.entry-points."streamforge.plugins"]
+strip = "streamforge.builtin:strip"
+uppercase = "streamforge.builtin:uppercase"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+streamforge = ["py.typed"]

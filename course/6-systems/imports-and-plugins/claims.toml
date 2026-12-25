@@ -1,0 +1,58 @@
+[[claim]]
+id = "language.lazy-import"
+statement = "The statement lazy import exists from 3.15 on. Before, it is a syntax error."
+category = "language"
+source = "https://docs.python.org/3/reference/simple_stmts.html#lazy-imports"
+setup = """
+def allowed(source):
+    try:
+        compile(source, "<claim>", "exec")
+    except SyntaxError:
+        return False
+    return True
+"""
+probe = "[allowed('lazy import json'), allowed('def load():\\n    lazy import json')]"
+
+[claim.expect]
+"3.12, 3.13, 3.14, 3.14t" = [false, false]
+"3.15, 3.15t" = [true, false]
+
+[[claim]]
+id = "cpython.importtime.import-module"
+statement = "-X importtime has no line for a module that is loaded with importlib.import_module()."
+category = "cpython"
+source = "https://docs.python.org/3/using/cmdline.html#cmdoption-X"
+tag = "v3.15.3"
+path = "Python/import.c"
+symbol = "get_importtime_name"
+imports = ["subprocess", "sys"]
+setup = """
+def listed(code):
+    command = [sys.executable, "-X", "importtime", "-c", code]
+    return "colorsys" in subprocess.run(command, capture_output=True, text=True).stderr
+"""
+probe = "[listed('import colorsys'), listed('import importlib; importlib.import_module(\"colorsys\")')]"
+
+[claim.expect]
+"3.12, 3.13, 3.14, 3.15, 3.14t, 3.15t" = [true, false]
+
+[[claim]]
+id = "cpython.import.shadow-hint"
+statement = "From 3.13 on, the error says which file has the same name as a module of the standard library."
+category = "cpython"
+source = "https://docs.python.org/3/whatsnew/3.13.html#improved-error-messages"
+tag = "v3.15.3"
+path = "Objects/moduleobject.c"
+symbol = "_PyModule_IsPossiblyShadowing"
+imports = ["pathlib", "subprocess", "sys", "tempfile"]
+setup = """
+folder = tempfile.TemporaryDirectory()
+pathlib.Path(folder.name, "colorsys.py").write_text("")
+command = [sys.executable, "-c", "import colorsys; colorsys.rgb_to_hsv"]
+result = subprocess.run(command, cwd=folder.name, capture_output=True, text=True)
+"""
+probe = "'renaming' in result.stderr"
+
+[claim.expect]
+"3.12" = false
+"3.13, 3.14, 3.15, 3.14t, 3.15t" = true

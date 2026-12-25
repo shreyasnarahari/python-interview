@@ -1,0 +1,12 @@
+# A stand-in for a third-party library, so that the contract needs no network.
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tinycolor"
+version = "1.4.0"
+requires-python = ">=3.12"
+
+[tool.setuptools.packages.find]
+where = ["src"]

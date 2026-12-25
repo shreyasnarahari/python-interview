@@ -1,0 +1,54 @@
+[[claim]]
+id = "heapq.max-heap"
+statement = "heapq has functions for heaps with the largest element first, such as heappush_max, from 3.14."
+category = "stdlib"
+source = "https://docs.python.org/3/library/heapq.html"
+imports = ["heapq"]
+probe = "hasattr(heapq, 'heappush_max')"
+
+[claim.expect]
+"3.12, 3.13" = false
+"3.14, 3.15, 3.14t, 3.15t" = true
+
+[[claim]]
+id = "python.frozendict.builtin"
+statement = "frozendict is a built-in type from 3.15."
+category = "language"
+source = "https://docs.python.org/3/library/stdtypes.html"
+imports = ["builtins"]
+probe = "hasattr(builtins, 'frozendict')"
+
+[claim.expect]
+"3.12, 3.13, 3.14, 3.14t" = false
+"3.15, 3.15t" = true
+
+[[claim]]
+id = "cpython.dict.methods-skip-overrides"
+statement = "dict.get() does not call an overridden __getitem__ of a subclass."
+category = "cpython"
+source = "https://docs.python.org/3/library/collections.html#collections.UserDict"
+tag = "v3.15.3"
+path = "Objects/dictobject.c"
+symbol = "dict_get_impl"
+setup = """
+class Shouting(dict):
+    def __getitem__(self, key):
+        return super().__getitem__(key).upper()
+"""
+probe = "[Shouting(a='x')['a'], Shouting(a='x').get('a')]"
+
+[claim.expect]
+"3.12, 3.13, 3.14, 3.15, 3.14t, 3.15t" = ["X", "x"]
+
+[[claim]]
+id = "cpython.int.hash-of-minus-one"
+statement = "-1 and -2 have the same hash, because -1 marks an error inside of CPython."
+category = "cpython"
+source = "https://docs.python.org/3/library/stdtypes.html#hashing-of-numeric-types"
+tag = "v3.15.3"
+path = "Objects/longobject.c"
+symbol = "long_hash"
+probe = "[hash(-1), hash(-2)]"
+
+[claim.expect]
+"3.12, 3.13, 3.14, 3.15, 3.14t, 3.15t" = [-2, -2]

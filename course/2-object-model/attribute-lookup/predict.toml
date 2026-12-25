@@ -1,0 +1,104 @@
+[[question]]
+id = "who-hides-whom"
+code = """
+class User:
+    @property
+    def name(self):
+        return "property"
+
+    def greet(self):
+        return "method"
+
+user = User()
+vars(user).update(name="instance", greet=lambda: "instance")
+print(user.name, user.greet())
+"""
+answer = "property instance"
+explain = "A property is a data descriptor and wins over the instance dictionary. A function is a non-data descriptor and loses against it."
+
+[[question]]
+id = "read-here-write-there"
+code = """
+class Counter:
+    hits = 0
+
+    def hit(self):
+        self.hits += 1
+
+one, two = Counter(), Counter()
+one.hit()
+one.hit()
+two.hit()
+print(one.hits, two.hits, Counter.hits)
+"""
+answer = "2 1 0"
+explain = "The first += reads 0 from the class and writes 1 to the instance. From then on, the instance dictionary is found first. The class attribute never changes."
+
+[[question]]
+id = "len-does-not-ask-the-instance"
+code = """
+class Basket:
+    def __len__(self):
+        return 2
+
+basket = Basket()
+basket.__len__ = lambda: 99
+print(len(basket), basket.__len__())
+"""
+answer = "2 99"
+explain = "len() takes __len__ from the type. Only the explicit basket.__len__ is an ordinary lookup, in which the instance dictionary wins."
+
+[[question]]
+id = "an-error-that-disappears"
+code = """
+class Settings:
+    @property
+    def timeout(self):
+        return self.confg + 1  # there is no such attribute
+
+    def __getattr__(self, name):
+        if name == "timeout":
+            return "default"
+        raise AttributeError(name)
+
+print(Settings().timeout)
+"""
+answer = "default"
+explain = "The property ran and failed on self.confg. An AttributeError that leaves __get__ means 'not found', so Python asked __getattr__ for timeout. The typo is hidden behind a plausible value."
+
+[[question]]
+id = "super-is-not-the-parent"
+code = """
+class A:
+    def who(self):
+        return "A"
+
+class B(A):
+    def who(self):
+        return "B" + super().who()
+
+class C(A):
+    def who(self):
+        return "C" + super().who()
+
+class D(B, C):
+    pass
+
+print(D().who(), B().who())
+"""
+answer = "BCA BA"
+explain = "super() means the next class in the MRO of the object. For a D object the order is D, B, C, A, so B continues with C. For a B object it continues with A."
+
+[[question]]
+id = "attributes-of-the-metaclass"
+code = """
+class Meta(type):
+    kind = "from the metaclass"
+
+class Model(metaclass=Meta):
+    pass
+
+print(Model.kind, hasattr(Model(), "kind"))
+"""
+answer = "from the metaclass False"
+explain = "The search for Model.kind includes the type of Model. The search for an instance covers its type and the bases of that type, but not the type of its type."

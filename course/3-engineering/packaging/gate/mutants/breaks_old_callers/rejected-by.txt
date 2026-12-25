@@ -1,0 +1,1 @@
+# rejected by: test_clients_of_1_0_still_work

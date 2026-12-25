@@ -1,0 +1,99 @@
+[[claim]]
+id = "cpython.free-threading.not-experimental"
+statement = "The free-threaded build of 3.14 describes itself as a free-threading build, without the word experimental."
+category = "cpython"
+source = "https://peps.python.org/pep-0779/"
+tag = "v3.15.3"
+path = "Python/getversion.c"
+symbol = "_Py_InitVersion"
+imports = ["sys"]
+probe = "['free-threading' in sys.version, 'experimental' in sys.version]"
+
+[claim.expect]
+"3.12, 3.13, 3.14, 3.15" = [false, false]
+"3.14t, 3.15t" = [true, false]
+
+[[claim]]
+id = "cpython.free-threading.build-flag"
+statement = "The build variable Py_GIL_DISABLED is 1 on free-threaded builds, and 0 or missing on others."
+category = "cpython"
+source = "https://docs.python.org/3/howto/free-threading-python.html"
+tag = "v3.15.3"
+path = "configure.ac"
+symbol = "Py_GIL_DISABLED"
+imports = ["sysconfig"]
+probe = "sysconfig.get_config_var('Py_GIL_DISABLED') or 0"
+
+[claim.expect]
+"3.12, 3.13, 3.14, 3.15" = 0
+"3.14t, 3.15t" = 1
+
+[[claim]]
+id = "cpython.free-threading.gil-state"
+statement = "sys._is_gil_enabled() exists from 3.13 and reports whether the GIL is on now."
+category = "cpython"
+source = "https://docs.python.org/3/library/sys.html#sys._is_gil_enabled"
+tag = "v3.15.3"
+path = "Python/sysmodule.c"
+symbol = "sys__is_gil_enabled_impl"
+imports = ["sys"]
+probe = "sys._is_gil_enabled() if hasattr(sys, '_is_gil_enabled') else 'absent'"
+
+[claim.expect]
+"3.12" = "absent"
+"3.13, 3.14, 3.15" = true
+"3.14t, 3.15t" = false
+
+[[claim]]
+id = "cpython.free-threading.shared-iterators-repeat"
+statement = "On free-threaded builds, threads that share one iterator over a list get some items more than once. For a range, that is so on 3.14, and no longer on 3.15."
+category = "cpython"
+source = "https://docs.python.org/3/howto/free-threading-python.html#iterators"
+tag = "v3.15.3"
+path = "Objects/listobject.c"
+symbol = "listiter_next"
+imports = ["threading"]
+setup = """
+def repeats(numbers, attempts=30):
+    # The race is real, so try again until it shows. One attempt is usually enough.
+    for _ in range(attempts):
+        shared, start, taken = iter(numbers), threading.Barrier(4), []
+
+        def take():
+            mine = []
+            start.wait()
+            for number in shared:
+                mine.append(number)
+            taken.extend(mine)
+
+        threads = [threading.Thread(target=take) for _ in range(4)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        if len(taken) != len(set(taken)):
+            return True
+    return False
+"""
+probe = "[repeats(range(20_000)), repeats(list(range(20_000)))]"
+
+[claim.expect]
+"3.12, 3.13, 3.14, 3.15" = [false, false]
+"3.14t" = [true, true]
+"3.15t" = [false, true]
+
+[[claim]]
+id = "cpython.free-threading.thread-context"
+statement = "sys.flags.thread_inherit_context exists from 3.14 and is on by default only in free-threaded builds."
+category = "cpython"
+source = "https://docs.python.org/3/library/sys.html#sys.flags"
+tag = "v3.15.3"
+path = "Python/initconfig.c"
+symbol = "thread_inherit_context"
+imports = ["sys"]
+probe = "getattr(sys.flags, 'thread_inherit_context', 'absent')"
+
+[claim.expect]
+"3.12, 3.13" = "absent"
+"3.14, 3.15" = 0
+"3.14t, 3.15t" = 1

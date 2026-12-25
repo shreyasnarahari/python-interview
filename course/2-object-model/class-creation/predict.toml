@@ -1,0 +1,105 @@
+[[question]]
+id = "a-body-is-code"
+code = """
+class Menu:
+    items = []
+    for name in ("open", "save"):
+        items.append(name.upper())
+
+print(Menu.items, Menu.name)
+"""
+answer = "['OPEN', 'SAVE'] save"
+explain = "The body runs like any other code, loop included. Every name that is left at the end becomes an attribute, also the loop variable."
+
+[[question]]
+id = "who-comes-first"
+code = """
+log = []
+
+class Base:
+    def __init_subclass__(cls):
+        log.append("hook")
+
+def decorate(cls):
+    log.append("decorator")
+    return cls
+
+@decorate
+class Child(Base):
+    log.append("body")
+
+print(log)
+"""
+answer = "['body', 'hook', 'decorator']"
+explain = "The body runs first. Creating the class calls __init_subclass__ of the base class. The decorator gets the finished class."
+
+[[question]]
+id = "an-inherited-key"
+code = """
+registry = {}
+
+class Plugin:
+    key = None
+
+    def __init_subclass__(cls):
+        registry[cls.key] = cls.__name__
+
+class Zip(Plugin):
+    key = "zip"
+
+class FastZip(Zip):
+    pass
+
+print(registry)
+"""
+answer = "{'zip': 'FastZip'}"
+explain = "FastZip has no key of its own, so cls.key finds the one of Zip, and the entry is replaced without a word. vars(cls).get('key') would have shown that FastZip did not say anything."
+
+[[question]]
+id = "refused-but-remembered"
+code = """
+names = []
+
+class Plugin:
+    def __init_subclass__(cls):
+        names.append(cls.__name__)
+        if not hasattr(cls, "run"):
+            raise TypeError("no run()")
+
+try:
+    class Broken(Plugin):
+        pass
+except TypeError:
+    pass
+print(names, "Broken" in globals())
+"""
+answer = "['Broken'] False"
+explain = "The exception stopped the class statement, so the name Broken was never bound. The list was changed before that, and nobody undid it. Check first, register last."
+
+[[question]]
+id = "what-the-class-remembers"
+code = """
+class Point:
+    x: int
+    y: int = 0
+
+print(hasattr(Point, "x"), hasattr(Point, "y"), len(Point.__annotations__))
+"""
+answer = "False True 2"
+explain = "An annotation without a value creates no attribute, only an entry in the annotations. Asking the class for __annotations__ works on every version. Looking for it in vars(Point) does not."
+
+[[question]]
+id = "equality-from-outside"
+code = """
+class A:
+    def __eq__(self, other):
+        return True
+
+class B:
+    pass
+
+B.__eq__ = lambda self, other: True
+print(A.__hash__ is None, B.__hash__ is None)
+"""
+answer = "True False"
+explain = "The class statement removes __hash__ when the body defines __eq__. Nothing like that happens when you set __eq__ later, as a class decorator does. B objects are all equal and have different hashes."

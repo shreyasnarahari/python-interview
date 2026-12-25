@@ -1,0 +1,1 @@
+# rejected by: test_a_second_package_brings_a_plugin

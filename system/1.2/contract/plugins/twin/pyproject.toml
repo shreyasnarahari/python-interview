@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "another-redact"
+version = "1.0.0"
+requires-python = ">=3.12"
+
+[project.entry-points."streamforge.plugins"]
+redact = "another_redact:plugin"
+
+[tool.setuptools]
+py-modules = ["another_redact"]

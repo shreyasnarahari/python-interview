@@ -1,0 +1,1 @@
+# rejected by: test_every_allocation_can_fail

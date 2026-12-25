@@ -1,0 +1,48 @@
+[[claim]]
+id = "itertools.batched.strict"
+statement = "itertools.batched() exists from 3.12, and has the parameter strict from 3.13."
+category = "stdlib"
+source = "https://docs.python.org/3/library/itertools.html#itertools.batched"
+imports = ["itertools"]
+setup = """
+def with_strict():
+    try:
+        list(itertools.batched("abc", 2, strict=True))
+    except (TypeError, ValueError) as error:
+        return type(error).__name__
+"""
+probe = "[len(list(itertools.batched('abc', 2))), with_strict()]"
+
+[claim.expect]
+"3.12" = [2, "TypeError"]
+"3.13, 3.14, 3.15, 3.14t, 3.15t" = [2, "ValueError"]
+
+[[claim]]
+id = "cpython.generators.closed-with-last-reference"
+statement = "A paused generator is closed as soon as the last reference to it disappears, without the garbage collector."
+category = "cpython"
+source = "https://docs.python.org/3/reference/expressions.html#generator.close"
+tag = "v3.15.3"
+path = "Objects/genobject.c"
+symbol = "gen_finalize"
+imports = ["gc"]
+setup = """
+def log_after_del():
+    log = []
+
+    def stream():
+        try:
+            yield
+        finally:
+            log.append("closed")
+
+    gc.disable()
+    generator = stream()
+    next(generator)
+    del generator
+    return log
+"""
+probe = "log_after_del()"
+
+[claim.expect]
+"3.12, 3.13, 3.14, 3.15, 3.14t, 3.15t" = ["closed"]

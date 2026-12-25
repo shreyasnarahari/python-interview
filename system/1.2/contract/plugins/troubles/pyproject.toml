@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "streamforge-troubles"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["streamforge>=1.2"]
+
+[project.entry-points."streamforge.plugins"]
+a-missing-library = "troubles.needs_library:plugin"
+a-typo = "troubles.good:plugni"
+fails = "troubles.good:fails"
+no-name = "troubles.good:nameless"
+raise-level = "troubles.good:raise_level"
+
+[tool.setuptools]
+packages = ["troubles"]

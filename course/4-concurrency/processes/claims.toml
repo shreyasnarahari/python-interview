@@ -1,0 +1,96 @@
+[[claim]]
+id = "multiprocessing.start-method.default-on-linux"
+statement = "The default start method on Linux changed from fork to forkserver in 3.14."
+category = "stdlib"
+source = "https://docs.python.org/3/library/multiprocessing.html#contexts-and-start-methods"
+platform = "linux"
+imports = ["multiprocessing"]
+probe = "multiprocessing.get_start_method()"
+
+[claim.expect]
+"3.12, 3.13" = "fork"
+"3.14, 3.15, 3.14t, 3.15t" = "forkserver"
+
+[[claim]]
+id = "multiprocessing.fork.warns-with-threads"
+statement = "Forking a process that has several threads gives a DeprecationWarning from 3.12."
+category = "stdlib"
+source = "https://docs.python.org/3/library/os.html#os.fork"
+platform = "linux"
+imports = ["multiprocessing", "threading", "warnings"]
+setup = """
+def warnings_of_a_fork():
+    release = threading.Event()
+    thread = threading.Thread(target=release.wait)
+    thread.start()
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        child = multiprocessing.get_context("fork").Process(target=int)
+        child.start()
+        child.join()
+    release.set()
+    thread.join()
+    return [warning.category.__name__ for warning in caught]
+"""
+probe = "warnings_of_a_fork()"
+
+[claim.expect]
+"3.12, 3.13, 3.14, 3.15, 3.14t, 3.15t" = ["DeprecationWarning"]
+
+[[claim]]
+id = "pickle.local-function.error-type"
+statement = "Pickling a local function raises AttributeError up to 3.13 and PicklingError from 3.14."
+category = "stdlib"
+source = "https://docs.python.org/3/library/pickle.html#what-can-be-pickled-and-unpickled"
+imports = ["pickle"]
+setup = """
+def error_type():
+    def local():
+        pass
+    try:
+        pickle.dumps(local)
+    except Exception as error:
+        return type(error).__name__
+"""
+probe = "error_type()"
+
+[claim.expect]
+"3.12, 3.13" = "AttributeError"
+"3.14, 3.15, 3.14t, 3.15t" = "PicklingError"
+
+[[claim]]
+id = "concurrent.futures.terminate-workers"
+statement = "ProcessPoolExecutor has terminate_workers() and kill_workers() from 3.14."
+category = "stdlib"
+source = "https://docs.python.org/3/library/concurrent.futures.html#concurrent.futures.ProcessPoolExecutor.terminate_workers"
+imports = ["concurrent.futures"]
+setup = "Pool = concurrent.futures.ProcessPoolExecutor"
+probe = "[hasattr(Pool, name) for name in ('terminate_workers', 'kill_workers')]"
+
+[claim.expect]
+"3.12, 3.13" = [false, false]
+"3.14, 3.15, 3.14t, 3.15t" = [true, true]
+
+[[claim]]
+id = "concurrent.futures.map-buffersize"
+statement = "Executor.map() has the parameter buffersize from 3.14."
+category = "stdlib"
+source = "https://docs.python.org/3/library/concurrent.futures.html#concurrent.futures.Executor.map"
+imports = ["concurrent.futures", "inspect"]
+probe = "'buffersize' in inspect.signature(concurrent.futures.Executor.map).parameters"
+
+[claim.expect]
+"3.12, 3.13" = false
+"3.14, 3.15, 3.14t, 3.15t" = true
+
+[[claim]]
+id = "os.process-cpu-count"
+statement = "os.process_cpu_count() exists from 3.13."
+category = "stdlib"
+source = "https://docs.python.org/3/library/os.html#os.process_cpu_count"
+imports = ["os"]
+probe = "hasattr(os, 'process_cpu_count')"
+
+[claim.expect]
+"3.12" = false
+"3.13, 3.14, 3.15, 3.14t, 3.15t" = true

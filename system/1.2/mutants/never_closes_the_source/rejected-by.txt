@@ -1,0 +1,2 @@
+# rejected by: test_ending_early_closes_the_source
+# rejected by: test_cancelling_closes_the_source

@@ -1,0 +1,91 @@
+[[question]]
+id = "lost-update"
+code = """
+import threading
+
+both_have_read = threading.Barrier(2)
+count = 0
+
+def add():
+    global count
+    value = count
+    both_have_read.wait()
+    count = value + 1
+
+threads = [threading.Thread(target=add) for _ in range(2)]
+for thread in threads:
+    thread.start()
+for thread in threads:
+    thread.join()
+print(count)
+"""
+answer = "1"
+explain = "Both threads read 0 before either of them wrote. The second write replaces the first one. Without the barrier the same thing can happen, only less often."
+
+[[question]]
+id = "a-lock-has-no-owner"
+code = """
+import threading
+
+lock = threading.Lock()
+again = threading.RLock()
+with lock, again:
+    print(lock.acquire(timeout=0.01), again.acquire(timeout=0.01))
+"""
+answer = "False True"
+explain = "A Lock does not know who holds it, so the same thread has to wait for itself. An RLock counts how often its owner has taken it."
+
+[[question]]
+id = "setdefault-still-computes"
+code = """
+calls = []
+
+def compute():
+    calls.append("computed")
+    return len(calls)
+
+cache = {}
+cache.setdefault("a", compute())
+cache.setdefault("a", compute())
+print(cache["a"], len(calls))
+"""
+answer = "1 2"
+explain = "Arguments are evaluated before the call. setdefault() stores only the first value, but the second one was computed anyway. It avoids a race on the dictionary, not the double work."
+
+[[question]]
+id = "error-in-a-thread"
+code = """
+import sys
+import threading
+
+sys.stderr = None
+result = []
+thread = threading.Thread(target=lambda: result.append(1 // 0))
+thread.start()
+thread.join()
+print(result, thread.is_alive())
+"""
+answer = "[] False"
+explain = "The ZeroDivisionError ended the thread, not the program, and join() does not raise it. Python only prints it to stderr. Use a Future if the caller has to know."
+
+[[question]]
+id = "a-lock-per-call"
+code = """
+import threading
+
+inside = threading.Barrier(2)
+met = []
+
+def visit():
+    with threading.Lock():
+        met.append(inside.wait(timeout=1) in (0, 1))
+
+threads = [threading.Thread(target=visit) for _ in range(2)]
+for thread in threads:
+    thread.start()
+for thread in threads:
+    thread.join()
+print(met)
+"""
+answer = "[True, True]"
+explain = "Both threads were inside the with block at the same time, because each of them created its own lock. A lock protects only against threads that take the same object."

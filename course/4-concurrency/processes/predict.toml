@@ -1,0 +1,72 @@
+[[question]]
+id = "a-worker-gets-a-copy"
+code = """
+import multiprocessing
+
+found = []
+fork = multiprocessing.get_context("fork")
+child = fork.Process(target=found.append, args=("result",))
+child.start()
+child.join()
+print(found, child.exitcode)
+"""
+answer = "[] 0"
+explain = "The child appended to its own copy of the list and ended without an error. Nothing came back, because nothing was returned or sent."
+
+[[question]]
+id = "how-functions-travel"
+code = """
+import pickle
+
+def tax(amount):
+    return amount * 0.2
+
+message = pickle.dumps(tax)
+def tax(amount):
+    return "free"
+
+print(pickle.loads(message)(100))
+"""
+answer = "free"
+explain = "Pickle stores only the name of the function. Loading looks up what this name means now. A worker that has another version of your module runs that version."
+
+[[question]]
+id = "order-of-map"
+code = """
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+def wait(seconds):
+    time.sleep(seconds)
+    return seconds
+
+with ThreadPoolExecutor(3) as pool:
+    print(list(pool.map(wait, [0.03, 0.01, 0.02])))
+"""
+answer = "[0.03, 0.01, 0.02]"
+explain = "map() returns results in the order of the inputs, not in the order in which they were ready. The same holds for a pool of processes."
+
+[[question]]
+id = "where-an-error-appears"
+code = """
+from concurrent.futures import ThreadPoolExecutor
+
+with ThreadPoolExecutor(1) as pool:
+    future = pool.submit(int, "x")
+print(future.done(), type(future.exception()).__name__)
+"""
+answer = "True ValueError"
+explain = "submit() and the with block did not raise. The error waits in the future until somebody asks for the result or the exception. If nobody asks, nobody learns about it."
+
+[[question]]
+id = "the-default-start-method"
+code = """
+import multiprocessing
+
+print(multiprocessing.get_start_method())  # on Linux
+"""
+explain = "Linux used fork up to 3.13 and uses forkserver from 3.14 on. macOS and Windows use spawn. With forkserver and spawn, a worker does not see the globals of its parent."
+
+[question.answer]
+"3.12, 3.13" = "fork"
+"3.14, 3.15, 3.14t, 3.15t" = "forkserver"

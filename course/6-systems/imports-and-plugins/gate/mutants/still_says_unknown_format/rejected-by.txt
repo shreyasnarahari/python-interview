@@ -1,0 +1,1 @@
+# rejected by: test_a_missing_library_has_a_name

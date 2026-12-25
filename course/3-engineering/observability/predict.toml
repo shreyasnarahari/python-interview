@@ -1,0 +1,89 @@
+[[question]]
+id = "a-value-that-stays"
+code = """
+from contextvars import ContextVar
+
+user = ContextVar("user", default="-")
+log = []
+
+def handle(request):
+    if "user" in request:
+        user.set(request["user"])
+    log.append(user.get())
+
+for request in ({"user": "ada"}, {}, {"user": "bo"}):
+    handle(request)
+print(log)
+"""
+answer = "['ada', 'ada', 'bo']"
+explain = "Nobody reset the variable after the first request, so the anonymous request seems to come from ada. All three ran in the same context."
+
+[[question]]
+id = "two-handlers"
+code = """
+import io
+import logging
+
+out = io.StringIO()
+for name in ("app", "app.db"):
+    logging.getLogger(name).addHandler(logging.StreamHandler(out))
+logging.getLogger("app.db").warning("slow")
+print(out.getvalue().splitlines())
+"""
+answer = "['slow', 'slow']"
+explain = "A record goes to the handlers of its logger and of all parents. A second handler further up writes the line a second time. That is why only the application should add handlers, and only in one place."
+
+[[question]]
+id = "where-the-level-counts"
+code = """
+import io
+import logging
+
+out = io.StringIO()
+parent, child = logging.getLogger("shop"), logging.getLogger("shop.cart")
+parent.addHandler(logging.StreamHandler(out))
+parent.setLevel(logging.ERROR)
+child.setLevel(logging.DEBUG)
+child.debug("details")
+parent.warning("hm")
+print(out.getvalue().split())
+"""
+answer = "['details']"
+explain = "Only the level of the logger that you call decides. After that, the record passes the handlers of the parents, whatever the level of the parents is. Handlers have a level of their own."
+
+[[question]]
+id = "a-template-from-outside"
+code = """
+import io
+import logging
+
+out = io.StringIO()
+logger = logging.getLogger("x")
+logger.addHandler(logging.StreamHandler(out))
+text = "100%s sure"
+logger.warning(text)
+logger.warning("%s", text)
+logger.warning(text, 5)
+print(out.getvalue().splitlines())
+"""
+answer = "['100%s sure', '100%s sure', '1005 sure']"
+explain = "Without arguments, the text is written as it is. As soon as there is an argument, every percent sign in the text counts, also one that came from a user. Pass such texts as an argument."
+
+[[question]]
+id = "context-in-another-thread"
+code = """
+import threading
+from contextvars import ContextVar, copy_context
+
+request = ContextVar("request", default="-")
+request.set("r-1")
+seen = []
+context = copy_context()
+thread = threading.Thread(target=context.run, args=(lambda: seen.append(request.get()),))
+request.set("r-2")
+thread.start()
+thread.join()
+print(seen, request.get())
+"""
+answer = "['r-1'] r-2"
+explain = "copy_context() took a snapshot, and the thread ran inside of it. What was set later is not in the copy. Without the copy, the result would depend on the build of Python."

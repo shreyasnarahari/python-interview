@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "palette"
+version = "1.0.0"
+requires-python = ">=3.12"
+dependencies = ["tinycolor>=1.1,<2"]
+
+[project.scripts]
+palette = "palette:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

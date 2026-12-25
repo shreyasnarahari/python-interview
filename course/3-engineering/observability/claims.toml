@@ -1,0 +1,23 @@
+[[claim]]
+id = "contextvars.token.with-statement"
+statement = "From 3.14, the token that ContextVar.set() returns is a context manager that resets the variable."
+category = "stdlib"
+source = "https://docs.python.org/3/library/contextvars.html#contextvars.Token"
+imports = ["contextvars"]
+probe = "hasattr(contextvars.Token, '__exit__')"
+
+[claim.expect]
+"3.12, 3.13" = false
+"3.14, 3.15, 3.14t, 3.15t" = true
+
+[[claim]]
+id = "logging.queue-listener.with-statement"
+statement = "From 3.14, QueueListener is a context manager that starts and stops itself."
+category = "stdlib"
+source = "https://docs.python.org/3/library/logging.handlers.html#logging.handlers.QueueListener"
+imports = ["logging.handlers"]
+probe = "hasattr(logging.handlers.QueueListener, '__exit__')"
+
+[claim.expect]
+"3.12, 3.13" = false
+"3.14, 3.15, 3.14t, 3.15t" = true

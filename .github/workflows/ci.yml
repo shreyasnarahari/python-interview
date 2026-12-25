@@ -1,4 +1,4 @@
-name: curriculum-ci
+name: course-ci
 
 on:
   push:
@@ -11,19 +11,38 @@ jobs:
       fail-fast: false
       matrix:
         python-version: ["3.12", "3.13", "3.14", "3.15"]
+    env:
+      # Without this, uv follows .python-version and tests 3.15 on every leg.
+      UV_PYTHON: ${{ matrix.python-version }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
-      - name: Validate curriculum
-        run: uv run --python ${{ matrix.python-version }} --extra dev python tools/validate.py
+      - run: uv sync --extra dev
+      # The packaging gate tests packages on the oldest and the newest version as well.
+      - run: uv python install 3.12 3.15
+      - run: uv run --no-sync python tools/validate.py
 
-  free-threaded-smoke:
-    continue-on-error: true
+  free-threaded:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.14t", "3.15t"]
+    env:
+      UV_PYTHON: ${{ matrix.python-version }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
-      - name: Check optional free-threaded build
-        run: uv run --python 3.13t --extra dev python -c "import sys; print(sys.version); print('GIL enabled:', sys._is_gil_enabled())"
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync --extra dev --no-install-package mypy
+      - run: uv python install 3.12 3.15
+      - run: uv run --no-sync python -c "import sys; assert not sys._is_gil_enabled()"
+      - run: uv run --no-sync python tools/check_claims.py
+      - run: uv run --no-sync python tools/check_predictions.py
+      - run: uv run --no-sync python -m pytest -q
+      # Some known-wrong code is only wrong without the GIL, so the contracts must prove
+      # here, too, that they reject it.
+      - run: uv run --no-sync python tools/check_labs.py course/4-concurrency

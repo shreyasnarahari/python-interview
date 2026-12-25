@@ -1,0 +1,42 @@
+[[claim]]
+id = "typing.typeis"
+statement = "typing.TypeIs exists from 3.13."
+category = "stdlib"
+source = "https://docs.python.org/3/library/typing.html#typing.TypeIs"
+imports = ["typing"]
+probe = "hasattr(typing, 'TypeIs')"
+
+[claim.expect]
+"3.12" = false
+"3.13, 3.14, 3.15, 3.14t, 3.15t" = true
+
+[[claim]]
+id = "typing.readonly"
+statement = "typing.ReadOnly exists from 3.13."
+category = "stdlib"
+source = "https://docs.python.org/3/library/typing.html#typing.ReadOnly"
+imports = ["typing"]
+probe = "hasattr(typing, 'ReadOnly')"
+
+[claim.expect]
+"3.12" = false
+"3.13, 3.14, 3.15, 3.14t, 3.15t" = true
+
+[[claim]]
+id = "typing.type-parameter-defaults"
+statement = "Type parameters can have defaults from 3.13. Before that they are a syntax error."
+category = "language"
+source = "https://peps.python.org/pep-0696/"
+setup = """
+def compiles(source):
+    try:
+        compile(source, "example", "exec")
+    except SyntaxError:
+        return False
+    return True
+"""
+probe = "[compiles('def f[T](x: T): ...'), compiles('def f[T = int](x: T): ...')]"
+
+[claim.expect]
+"3.12" = [true, false]
+"3.13, 3.14, 3.15, 3.14t, 3.15t" = [true, true]

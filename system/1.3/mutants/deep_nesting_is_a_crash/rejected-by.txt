@@ -1,0 +1,1 @@
+# rejected by: test_strange_lines_mean_the_same
