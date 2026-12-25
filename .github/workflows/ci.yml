@@ -4,6 +4,10 @@ on:
   push:
   pull_request:
 
+env:
+  # The runner has a Python 3.14 of its own, which is older and has another garbage collector.
+  UV_PYTHON_PREFERENCE: only-managed
+
 jobs:
   validate:
     runs-on: ubuntu-latest

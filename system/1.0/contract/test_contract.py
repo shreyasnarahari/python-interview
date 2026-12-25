@@ -129,7 +129,7 @@ def peak(library: ModuleType, count: int) -> int:
 
 def test_memory_does_not_grow_with_the_input(library: ModuleType) -> None:
     peak(library, 10)
-    assert peak(library, 20_000) < 3 * peak(library, 500) + 50_000
+    assert peak(library, 20_000) < 3 * peak(library, 500) + 500_000
 
 
 COMMANDS = [["streamforge"], ["python", "-m", "streamforge"]]

@@ -240,9 +240,9 @@ Stop between units or releases. The repo must pass `validate.py`. Update the tab
 
 ## 11. Handoff record (update at the end of every session)
 
-- **Status:** done locally on 25 December 2026. All parts A to E are finished. Not done: GitHub CI has not run, because nothing has been pushed.
+- **Status:** done locally on 25 December 2026. All parts A to E are finished. The first CI run on GitHub, for `ba9d29e`, passed 3 of 6 jobs; see the end of this record.
 - **Commit or branch at the end:** all three stages are a single commit on `main`, on top of `21c9513`, as the user asked. `.git/stage-1-uncommitted.patch` and `.git/stage-2-uncommitted.patch` still hold the state at the end of stages 1 and 2, in the local clone only.
-- **Next unfinished item:** none in this plan. What is left is for people: push, watch the first CI run, and let somebody who has not written the contracts try to fool them.
+- **Next unfinished item:** none in this plan. What is left is for people: let somebody who has not written the contracts try to fool them.
 - **Python versions used, exactly:** CPython 3.12.16, 3.13.18, 3.14.11, 3.15.3, and free-threaded 3.14.11 and 3.15.3, all built by uv. For the collector experiment also Ubuntu's 3.14.4 and uv's 3.14.4.
 - **Exit checks, with actual output:**
   1. "All curriculum validation passed." on 3.12.16, 3.13.18, 3.14.11 and 3.15.3. On free-threaded 3.14.11 and 3.15.3: "1206 passed, 15 skipped", and "Checked 15 contracts against references, starters and mutants." for the concurrency units. The skipped tests need `mypy` or a GIL.
@@ -283,7 +283,8 @@ Stop between units or releases. The repo must pass `validate.py`. Update the tab
   - Every hole got a test, and nearly all of them a mutant. The other findings change nothing that a user could notice: default values, sizes of samples and buffers, branches for other versions, indentation.
   - Still open: the plan asks for three wrong answers from somebody who has not written the contract. A program finds small slips. It does not misunderstand a task, as people do.
 - **Anything a next stage must know:**
-  - A full validation needs three minutes on 8 cores if nothing else runs, and 14 minutes of CPU time. How long the 4-core runners of GitHub need has not been measured.
+  - A full validation needs three minutes on 8 cores if nothing else runs, and 14 minutes of CPU time. The runners of GitHub need 2 to 3.5 minutes for a job.
   - `cibuildwheel` is explained in the lesson about native code, but was not run.
   - The reviewed parts of the final defence need a person. `assessment/defence/review-guide.md` is for them, and nobody has tried it yet.
   - The lessons were checked by code for their form, and by their author for the rest.
+  - What the first CI run found, all three in the conditions and not in the course. (1) The job for 3.14 used the runner's own Python 3.14, which still has the incremental collector, and two claims noticed it. CI takes only uv's builds now. (2) Since 3.14, how deeply JSON can be nested depends on the size of the stack. The runners have 16 MB, so a test with 100,000 levels did not reach the limit. It uses a million now. (3) On 3.14t, a memory test had too small a margin.

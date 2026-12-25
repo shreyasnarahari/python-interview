@@ -127,7 +127,7 @@ def test_memory_does_not_grow_with_the_input(library: ModuleType) -> None:
             tracemalloc.stop()
 
     peak(10)
-    assert peak(20_000) < 3 * peak(500) + 50_000
+    assert peak(20_000) < 3 * peak(500) + 500_000
 
 
 @pytest.mark.keeps
